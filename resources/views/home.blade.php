@@ -375,7 +375,7 @@
                     <div class="service-number">03</div>
                     <h3 class="service-title">Peliputan Acara</h3>
                     <p class="service-desc">
-                        Sunmori, gathering komunitas, atau acara perusahaan - kami hadir
+                        Kelulusan, gathering komunitas, atau acara perusahaan, kami hadir
                         dengan galeri online agar peserta bisa menemukan foto mereka sendiri.
                     </p>
                 </div>

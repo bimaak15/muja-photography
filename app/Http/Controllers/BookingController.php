@@ -144,8 +144,9 @@ class BookingController extends Controller
 
     /**
      * Tampilkan halaman cek status pesanan berdasarkan kode booking.
+     * Jika pembayaran masih pending, otomatis sinkronisasi status ke Midtrans API.
      */
-    public function status(Request $request): View
+    public function status(Request $request, MidtransService $midtransService): View
     {
         $kode = trim($request->string('kode')->toString());
         $booking = null;
@@ -155,8 +156,60 @@ class BookingController extends Controller
                 ->with(['customer', 'package', 'payments'])
                 ->where('booking_code', $kode)
                 ->first();
+
+            if ($booking !== null) {
+                $latestPayment = $booking->payments->sortByDesc('id')->first();
+
+                if ($latestPayment !== null && $latestPayment->status === 'pending' && ! empty($latestPayment->invoice_number)) {
+                    try {
+                        $statusResponse = $midtransService->getTransactionStatus($latestPayment->invoice_number);
+                        $transactionStatus = (string) ($statusResponse->transaction_status ?? '');
+                        $fraudStatus = (string) ($statusResponse->fraud_status ?? '');
+
+                        if (in_array($transactionStatus, ['settlement', 'capture'], true)) {
+                            if ($transactionStatus !== 'capture' || $fraudStatus !== 'challenge') {
+                                $latestPayment->update([
+                                    'status' => 'paid',
+                                    'paid_at' => now(),
+                                    'payment_method' => $this->mapPaymentMethod((string) ($statusResponse->payment_type ?? ''), $latestPayment->payment_method),
+                                    'reference_id' => (string) ($statusResponse->transaction_id ?? $latestPayment->reference_id),
+                                ]);
+
+                                if ($booking->status === 'pending') {
+                                    $booking->update(['status' => 'confirmed']);
+                                }
+
+                                $booking->load(['customer', 'package', 'payments']);
+                            }
+                        } elseif (in_array($transactionStatus, ['deny', 'cancel', 'expire'], true)) {
+                            $latestPayment->update([
+                                'status' => $transactionStatus === 'expire' ? 'expired' : 'failed',
+                            ]);
+                            $booking->load(['customer', 'package', 'payments']);
+                        }
+                    } catch (Throwable) {
+                        // Abaikan jika belum ada transaksi di Midtrans atau server offline
+                    }
+                }
+            }
         }
 
         return view('status', compact('booking', 'kode'));
+    }
+
+    /**
+     * Petakan tipe pembayaran Midtrans agar konsisten dengan format internal.
+     */
+    protected function mapPaymentMethod(string $paymentType, string $fallbackMethod): string
+    {
+        if ($paymentType === '') {
+            return $fallbackMethod;
+        }
+
+        return match ($paymentType) {
+            'bank_transfer', 'echannel', 'permata' => 'bank_transfer',
+            'qris', 'gopay', 'shopeepay' => 'qris',
+            default => $paymentType,
+        };
     }
 }

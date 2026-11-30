@@ -122,13 +122,13 @@
 
                 payButton.addEventListener('click', function () {
                     window.snap.pay(@json($snapToken), {
-                        onSuccess: function () {
+                        onSuccess: function (result) {
+                            window.location.href = @json(route('status', ['kode' => $booking->booking_code, 'paid' => 1]));
+                        },
+                        onPending: function (result) {
                             window.location.href = @json(route('status', ['kode' => $booking->booking_code]));
                         },
-                        onPending: function () {
-                            window.location.href = @json(route('status', ['kode' => $booking->booking_code]));
-                        },
-                        onError: function () {
+                        onError: function (result) {
                             alert('Terjadi kesalahan saat memproses pembayaran. Silakan coba lagi.');
                         },
                         onClose: function () {

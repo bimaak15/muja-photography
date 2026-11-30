@@ -166,4 +166,42 @@ class BookingControllerTest extends TestCase
         $response->assertSee('Terkonfirmasi');
         $response->assertSee($booking->customer->name);
     }
+
+    public function test_status_page_automatically_syncs_pending_payment_with_midtrans_transaction_status(): void
+    {
+        $booking = Booking::factory()->create([
+            'booking_code' => 'BK-20261120-SYNC',
+            'status' => 'pending',
+        ]);
+
+        $payment = Payment::factory()->create([
+            'booking_id' => $booking->id,
+            'invoice_number' => 'INV-20261120-SYNC',
+            'status' => 'pending',
+        ]);
+
+        $this->mock(MidtransService::class, function (MockInterface $mock): void {
+            $mock->shouldReceive('getTransactionStatus')
+                ->with('INV-20261120-SYNC')
+                ->once()
+                ->andReturn((object) [
+                    'transaction_status' => 'settlement',
+                    'fraud_status' => 'accept',
+                    'payment_type' => 'bank_transfer',
+                    'transaction_id' => 'midtrans-trx-999',
+                ]);
+        });
+
+        $response = $this->get(route('status', ['kode' => 'BK-20261120-SYNC']));
+
+        $response->assertOk();
+        $response->assertSee('BK-20261120-SYNC');
+        $response->assertSee('Terkonfirmasi');
+        $response->assertSee('LUNAS / BERHASIL');
+        $response->assertSee('Pembayaran Berhasil Diterima');
+
+        $this->assertSame('paid', $payment->fresh()->status);
+        $this->assertSame('confirmed', $booking->fresh()->status);
+        $this->assertNotNull($payment->fresh()->paid_at);
+    }
 }
