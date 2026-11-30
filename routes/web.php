@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CustomerController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MidtransCallbackController;
@@ -80,9 +83,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     /** Dashboard Utama — /admin */
-    Route::get('/', function () {
-        return view('admin.dashboard');
-    })->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     /** Daftar booking — /admin/booking */
     Route::get('/booking', function () {
@@ -105,9 +106,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     })->name('packages.create');
 
     /** Schedule / Jadwal Pemotretan — /admin/schedule */
-    Route::get('/schedule', function () {
-        return view('admin.schedule');
-    })->name('schedule');
+    Route::get('/schedule', [ScheduleController::class, 'index'])->name('schedule');
 
     /** Tambah Jadwal Sesi — /admin/schedule/create */
     Route::get('/schedule/create', function () {
@@ -115,9 +114,10 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     })->name('schedule.create');
 
     /** Customer Database — /admin/customer */
-    Route::get('/customer', function () {
-        return view('admin.customer');
-    })->name('customer');
+    Route::get('/customer', [CustomerController::class, 'index'])->name('customer');
+    Route::post('/customer', [CustomerController::class, 'store'])->name('customer.store');
+    Route::put('/customer/{customer}', [CustomerController::class, 'update'])->name('customer.update');
+    Route::delete('/customer/{customer}', [CustomerController::class, 'destroy'])->name('customer.destroy');
 
     /** Gallery & Portofolio Beranda — /admin/gallery */
     Route::get('/gallery', [GalleryController::class, 'index'])->name('gallery');

@@ -9,7 +9,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
             <h1 class="text-2xl font-semibold text-white tracking-tight">Good Morning, Admin!</h1>
-            <p class="text-xs text-admin-muted mt-0.5">Here's what's happening with your studio today.</p>
+            <p class="text-xs text-admin-muted mt-0.5">Ringkasan aktivitas booking, pelanggan, dan pendapatan studio hari ini.</p>
         </div>
         <div class="flex items-center gap-3">
             <a href="{{ route('admin.booking.create') }}" class="btn-admin-gold">
@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    <!-- 4 Stats Cards (from Figma: Total Booking, Total Pelanggan, Paket Terjual, Total Pendapatan) -->
+    <!-- 4 Stats Cards (Total Booking, Total Pelanggan, Paket Terjual, Total Pendapatan) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Card 1: Total Booking -->
         <div class="bg-admin-card border border-admin rounded-xl p-5 hover:border-[#333338] transition-colors relative overflow-hidden group">
@@ -30,13 +30,13 @@
                 </div>
             </div>
             <div class="flex items-baseline gap-2">
-                <h3 class="text-2xl font-bold text-white tracking-tight">24</h3>
+                <h3 class="text-2xl font-bold text-white tracking-tight">{{ number_format($totalBookings, 0, ',', '.') }}</h3>
             </div>
             <div class="flex items-center gap-1.5 mt-2 text-[0.72rem]">
-                <span class="text-admin-green font-medium flex items-center">
-                    <i data-lucide="trending-up" class="w-3 h-3 inline mr-0.5"></i>+12%
+                <span class="{{ $bookingGrowth['positive'] ? 'text-admin-green' : 'text-red-400' }} font-medium flex items-center">
+                    <i data-lucide="{{ $bookingGrowth['positive'] ? 'trending-up' : 'trending-down' }}" class="w-3 h-3 inline mr-0.5"></i>{{ $bookingGrowth['label'] }}
                 </span>
-                <span class="text-admin-dim">from last week</span>
+                <span class="text-admin-dim">7 hari terakhir</span>
             </div>
             <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-admin-gold/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
         </div>
@@ -50,13 +50,13 @@
                 </div>
             </div>
             <div class="flex items-baseline gap-2">
-                <h3 class="text-2xl font-bold text-white tracking-tight">18</h3>
+                <h3 class="text-2xl font-bold text-white tracking-tight">{{ number_format($totalCustomers, 0, ',', '.') }}</h3>
             </div>
             <div class="flex items-center gap-1.5 mt-2 text-[0.72rem]">
-                <span class="text-admin-green font-medium flex items-center">
-                    <i data-lucide="trending-up" class="w-3 h-3 inline mr-0.5"></i>+12%
+                <span class="{{ $customerGrowth['positive'] ? 'text-admin-green' : 'text-red-400' }} font-medium flex items-center">
+                    <i data-lucide="{{ $customerGrowth['positive'] ? 'trending-up' : 'trending-down' }}" class="w-3 h-3 inline mr-0.5"></i>{{ $customerGrowth['label'] }}
                 </span>
-                <span class="text-admin-dim">from last week</span>
+                <span class="text-admin-dim">7 hari terakhir</span>
             </div>
             <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-admin-gold/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
         </div>
@@ -70,13 +70,13 @@
                 </div>
             </div>
             <div class="flex items-baseline gap-2">
-                <h3 class="text-2xl font-bold text-white tracking-tight">32</h3>
+                <h3 class="text-2xl font-bold text-white tracking-tight">{{ number_format($packagesSold, 0, ',', '.') }}</h3>
             </div>
             <div class="flex items-center gap-1.5 mt-2 text-[0.72rem]">
-                <span class="text-admin-green font-medium flex items-center">
-                    <i data-lucide="trending-up" class="w-3 h-3 inline mr-0.5"></i>+12%
+                <span class="{{ $packagesSoldGrowth['positive'] ? 'text-admin-green' : 'text-red-400' }} font-medium flex items-center">
+                    <i data-lucide="{{ $packagesSoldGrowth['positive'] ? 'trending-up' : 'trending-down' }}" class="w-3 h-3 inline mr-0.5"></i>{{ $packagesSoldGrowth['label'] }}
                 </span>
-                <span class="text-admin-dim">from last week</span>
+                <span class="text-admin-dim">terkonfirmasi</span>
             </div>
             <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-admin-gold/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
         </div>
@@ -90,13 +90,13 @@
                 </div>
             </div>
             <div class="flex items-baseline gap-2">
-                <h3 class="text-xl font-bold text-white tracking-tight">Rp 9.600.000</h3>
+                <h3 class="text-xl font-bold text-white tracking-tight">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h3>
             </div>
             <div class="flex items-center gap-1.5 mt-2 text-[0.72rem]">
-                <span class="text-admin-green font-medium flex items-center">
-                    <i data-lucide="trending-up" class="w-3 h-3 inline mr-0.5"></i>+12%
+                <span class="{{ $revenueGrowth['positive'] ? 'text-admin-green' : 'text-red-400' }} font-medium flex items-center">
+                    <i data-lucide="{{ $revenueGrowth['positive'] ? 'trending-up' : 'trending-down' }}" class="w-3 h-3 inline mr-0.5"></i>{{ $revenueGrowth['label'] }}
                 </span>
-                <span class="text-admin-dim">from last week</span>
+                <span class="text-admin-dim">pembayaran lunas</span>
             </div>
             <div class="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-admin-gold/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
         </div>
@@ -110,15 +110,15 @@
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h3 class="text-sm font-semibold text-white">Tingkat Booking 7 Hari Terakhir</h3>
-                    <p class="text-xs text-admin-dim">Grafik fluktuasi sesi foto per hari</p>
+                    <p class="text-xs text-admin-dim">Grafik fluktuasi pemesanan masuk per hari</p>
                 </div>
-                <div class="flex items-center gap-1 text-[0.7rem] bg-[#1a1a1d] px-2.5 py-1 rounded-md text-admin-muted">
+                <div class="flex items-center gap-1.5 text-[0.7rem] bg-[#1a1a1d] px-2.5 py-1 rounded-md text-admin-muted">
                     <span class="w-2 h-2 rounded-full bg-admin-gold inline-block"></span>
                     <span>Sesi Booking</span>
                 </div>
             </div>
 
-            <!-- Line Chart SVG Reproduction -->
+            <!-- Dynamic Line Chart SVG -->
             <div class="h-56 w-full relative pt-4 flex items-end">
                 <svg class="w-full h-full overflow-visible" viewBox="0 0 500 180" preserveAspectRatio="none">
                     <!-- Grid Lines -->
@@ -136,26 +136,28 @@
                     </defs>
 
                     <!-- Filled Area -->
-                    <polygon points="0,170 30,170 80,120 130,140 180,95 230,115 280,75 330,85 380,55 430,70 480,35 480,170 0,170" fill="url(#goldGradient)" />
+                    <polygon points="{{ $bookingChart['areaPoints'] }}" fill="url(#goldGradient)" />
 
                     <!-- Line -->
-                    <polyline points="0,170 30,170 80,120 130,140 180,95 230,115 280,75 330,85 380,55 430,70 480,35"
+                    <polyline points="{{ $bookingChart['linePoints'] }}"
                               fill="none" stroke="#c9a96e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
 
-                    <!-- Peak Point with glow -->
-                    <circle cx="480" cy="35" r="4.5" fill="#f5e1b8" stroke="#c9a96e" stroke-width="2" />
+                    <!-- Data Points -->
+                    @foreach ($bookingChart['points'] as $point)
+                        <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="{{ $point['x'] === $bookingChart['peak']['x'] && $point['count'] > 0 ? '4.5' : '3' }}"
+                                fill="{{ $point['x'] === $bookingChart['peak']['x'] && $point['count'] > 0 ? '#f5e1b8' : '#c9a96e' }}"
+                                stroke="#0d0d0f" stroke-width="1.5">
+                            <title>{{ $point['label'] }}: {{ $point['count'] }} booking</title>
+                        </circle>
+                    @endforeach
                 </svg>
             </div>
 
             <!-- X Axis Dates -->
             <div class="flex justify-between text-[0.68rem] text-admin-dim pt-3 border-t border-admin-subtle mt-2">
-                <span>26 Apr</span>
-                <span>27 Apr</span>
-                <span>28 Apr</span>
-                <span>29 Apr</span>
-                <span>30 Apr</span>
-                <span>01 Mei</span>
-                <span>02 Mei</span>
+                @foreach ($bookingChart['points'] as $point)
+                    <span>{{ $point['label'] }} ({{ $point['count'] }})</span>
+                @endforeach
             </div>
         </div>
 
@@ -166,67 +168,36 @@
                 <p class="text-xs text-admin-dim">Distribusi pemesanan paket studio</p>
             </div>
 
-            <!-- Donut Visual (CSS/SVG Circle) -->
+            <!-- Donut Visual -->
             <div class="my-6 flex items-center justify-center relative">
                 <svg class="w-36 h-36 transform -rotate-90" viewBox="0 0 100 100">
-                    <!-- Background circle -->
                     <circle cx="50" cy="50" r="38" stroke="#222226" stroke-width="12" fill="none" />
-                    <!-- Graduation (50%) -->
-                    <circle cx="50" cy="50" r="38" stroke="#c9a96e" stroke-width="12" fill="none"
-                            stroke-dasharray="119.38 238.76" stroke-dashoffset="0" />
-                    <!-- Portrait (22%) -->
-                    <circle cx="50" cy="50" r="38" stroke="#9a783e" stroke-width="12" fill="none"
-                            stroke-dasharray="52.52 238.76" stroke-dashoffset="-119.38" />
-                    <!-- Family (15%) -->
-                    <circle cx="50" cy="50" r="38" stroke="#52452e" stroke-width="12" fill="none"
-                            stroke-dasharray="35.81 238.76" stroke-dashoffset="-171.9" />
-                    <!-- Couple + Event (13%) -->
-                    <circle cx="50" cy="50" r="38" stroke="#333338" stroke-width="12" fill="none"
-                            stroke-dasharray="31.03 238.76" stroke-dashoffset="-207.71" />
+                    @foreach ($popularPackages['slices'] as $slice)
+                        <circle cx="50" cy="50" r="38" stroke="{{ $slice['color'] }}" stroke-width="12" fill="none"
+                                stroke-dasharray="{{ $slice['dash'] }}" stroke-dashoffset="{{ $slice['offset'] }}" />
+                    @endforeach
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                    <span class="text-2xl font-bold text-white tracking-tight">32</span>
+                    <span class="text-2xl font-bold text-white tracking-tight">{{ $popularPackages['total'] }}</span>
                     <span class="text-[0.68rem] text-admin-dim uppercase">Total Paket</span>
                 </div>
             </div>
 
             <!-- Legend Items -->
             <div class="space-y-2 text-xs">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#c9a96e]"></span>
-                        <span class="text-admin-muted">Graduation</span>
+                @forelse ($popularPackages['slices'] as $slice)
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full" style="background-color: {{ $slice['color'] }};"></span>
+                            <span class="text-admin-muted">{{ $slice['name'] }}</span>
+                        </div>
+                        <span class="font-medium text-white">{{ $slice['percentage'] }}% ({{ $slice['count'] }})</span>
                     </div>
-                    <span class="font-medium text-white">50%</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#9a783e]"></span>
-                        <span class="text-admin-muted">Portrait</span>
+                @empty
+                    <div class="text-center text-admin-dim py-2">
+                        Belum ada pemesanan paket.
                     </div>
-                    <span class="font-medium text-white">22%</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#52452e]"></span>
-                        <span class="text-admin-muted">Family</span>
-                    </div>
-                    <span class="font-medium text-white">15%</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#383840]"></span>
-                        <span class="text-admin-muted">Couple</span>
-                    </div>
-                    <span class="font-medium text-white">8%</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-[#26262c]"></span>
-                        <span class="text-admin-muted">Event</span>
-                    </div>
-                    <span class="font-medium text-white">5%</span>
-                </div>
+                @endforelse
             </div>
         </div>
     </div>
@@ -254,56 +225,41 @@
                             <th class="pb-3 font-medium">No. Booking</th>
                             <th class="pb-3 font-medium">Nama Pelanggan</th>
                             <th class="pb-3 font-medium">Paket</th>
-                            <th class="pb-3 font-medium">Tanggal & Jam</th>
+                            <th class="pb-3 font-medium">Tanggal &amp; Jam</th>
                             <th class="pb-3 font-medium text-right">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-admin-subtle/60">
-                        <tr class="hover:bg-white/[0.02] transition-colors">
-                            <td class="py-3 font-medium text-admin-gold">BK-0012</td>
-                            <td class="py-3 text-white font-medium">Rina Amelia</td>
-                            <td class="py-3 text-admin-muted">Graduation</td>
-                            <td class="py-3 text-admin-dim">26 Apr 2026 · 10:00</td>
-                            <td class="py-3 text-right">
-                                <span class="badge-confirmed">Confirmed</span>
-                            </td>
-                        </tr>
-                        <tr class="hover:bg-white/[0.02] transition-colors">
-                            <td class="py-3 font-medium text-admin-gold">BK-0011</td>
-                            <td class="py-3 text-white font-medium">Budi Santoso</td>
-                            <td class="py-3 text-admin-muted">Portrait</td>
-                            <td class="py-3 text-admin-dim">26 Apr 2026 · 13:00</td>
-                            <td class="py-3 text-right">
-                                <span class="badge-confirmed">Confirmed</span>
-                            </td>
-                        </tr>
-                        <tr class="hover:bg-white/[0.02] transition-colors">
-                            <td class="py-3 font-medium text-admin-gold">BK-0010</td>
-                            <td class="py-3 text-white font-medium">Siti Nurhaliza</td>
-                            <td class="py-3 text-admin-muted">Family</td>
-                            <td class="py-3 text-admin-dim">27 Apr 2026 · 10:00</td>
-                            <td class="py-3 text-right">
-                                <span class="badge-pending">Pending</span>
-                            </td>
-                        </tr>
-                        <tr class="hover:bg-white/[0.02] transition-colors">
-                            <td class="py-3 font-medium text-admin-gold">BK-0009</td>
-                            <td class="py-3 text-white font-medium">Andi Pratama</td>
-                            <td class="py-3 text-admin-muted">Couple</td>
-                            <td class="py-3 text-admin-dim">27 Apr 2026 · 14:00</td>
-                            <td class="py-3 text-right">
-                                <span class="badge-confirmed">Confirmed</span>
-                            </td>
-                        </tr>
-                        <tr class="hover:bg-white/[0.02] transition-colors">
-                            <td class="py-3 font-medium text-admin-gold">BK-0008</td>
-                            <td class="py-3 text-white font-medium">Dewi Lestari</td>
-                            <td class="py-3 text-admin-muted">Graduation</td>
-                            <td class="py-3 text-admin-dim">28 Apr 2026 · 09:00</td>
-                            <td class="py-3 text-right">
-                                <span class="badge-cancelled">Cancelled</span>
-                            </td>
-                        </tr>
+                        @forelse ($recentBookings as $booking)
+                            @php
+                                $badgeClass = match ($booking->status) {
+                                    'confirmed', 'completed' => 'badge-confirmed',
+                                    'cancelled' => 'badge-cancelled',
+                                    default => 'badge-pending',
+                                };
+                                $statusLabel = match ($booking->status) {
+                                    'confirmed' => 'Confirmed',
+                                    'completed' => 'Completed',
+                                    'cancelled' => 'Cancelled',
+                                    default => 'Pending',
+                                };
+                            @endphp
+                            <tr class="hover:bg-white/[0.02] transition-colors">
+                                <td class="py-3 font-medium text-admin-gold">{{ $booking->booking_code }}</td>
+                                <td class="py-3 text-white font-medium">{{ $booking->customer?->name ?? '-' }}</td>
+                                <td class="py-3 text-admin-muted">{{ $booking->package?->name ?? '-' }}</td>
+                                <td class="py-3 text-admin-dim">{{ $booking->session_date->translatedFormat('d M Y') }} · {{ $booking->start_time }}</td>
+                                <td class="py-3 text-right">
+                                    <span class="{{ $badgeClass }}">{{ $statusLabel }}</span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="py-8 text-center text-admin-muted">
+                                    Belum ada data booking masuk.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -313,56 +269,25 @@
         <div class="bg-admin-card border border-admin rounded-xl p-6 flex flex-col justify-between">
             <div>
                 <h3 class="text-sm font-semibold text-white mb-1">Aktivitas Terbaru</h3>
-                <p class="text-xs text-admin-dim mb-4">Log riwayat aksi sistem & pelanggan</p>
+                <p class="text-xs text-admin-dim mb-4">Log riwayat aksi sistem &amp; pelanggan</p>
 
                 <div class="space-y-4">
-                    <!-- Item 1 -->
-                    <div class="flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-admin-gold-bg text-admin-gold flex items-center justify-center shrink-0 mt-0.5">
-                            <i data-lucide="calendar" class="w-4 h-4"></i>
+                    @forelse ($recentActivities as $activity)
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg {{ $activity['iconBox'] }} flex items-center justify-center shrink-0 mt-0.5">
+                                <i data-lucide="{{ $activity['icon'] }}" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-white font-medium">{{ $activity['title'] }}</p>
+                                <p class="text-[0.7rem] text-admin-muted">{{ $activity['subtitle'] }}</p>
+                                <span class="text-[0.65rem] text-admin-dim">{{ $activity['time'] }}</span>
+                            </div>
                         </div>
-                        <div>
-                            <p class="text-xs text-white font-medium">Booking baru diterima</p>
-                            <p class="text-[0.7rem] text-admin-muted">Rina Amelia · Graduation</p>
-                            <span class="text-[0.65rem] text-admin-dim">26 Apr 2026 · 10:15</span>
+                    @empty
+                        <div class="text-xs text-admin-dim py-6 text-center">
+                            Belum ada aktivitas terbaru.
                         </div>
-                    </div>
-
-                    <!-- Item 2 -->
-                    <div class="flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-admin-blue-bg text-admin-blue flex items-center justify-center shrink-0 mt-0.5">
-                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-                        </div>
-                        <div>
-                            <p class="text-xs text-white font-medium">Status booking berubah</p>
-                            <p class="text-[0.7rem] text-admin-muted">Budi Santoso · Portrait</p>
-                            <span class="text-[0.65rem] text-admin-dim">26 Apr 2026 · 11:45</span>
-                        </div>
-                    </div>
-
-                    <!-- Item 3 -->
-                    <div class="flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-admin-green-bg text-admin-green flex items-center justify-center shrink-0 mt-0.5">
-                            <i data-lucide="user-plus" class="w-4 h-4"></i>
-                        </div>
-                        <div>
-                            <p class="text-xs text-white font-medium">Pelanggan baru mendaftar</p>
-                            <p class="text-[0.7rem] text-admin-muted">Siti Nurhaliza</p>
-                            <span class="text-[0.65rem] text-admin-dim">26 Apr 2026 · 14:20</span>
-                        </div>
-                    </div>
-
-                    <!-- Item 4 -->
-                    <div class="flex items-start gap-3">
-                        <div class="w-8 h-8 rounded-lg bg-admin-gold-bg text-admin-gold flex items-center justify-center shrink-0 mt-0.5">
-                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                        </div>
-                        <div>
-                            <p class="text-xs text-white font-medium">Pembayaran berhasil</p>
-                            <p class="text-[0.7rem] text-admin-muted">Andi Pratama · Couple</p>
-                            <span class="text-[0.65rem] text-admin-dim">26 Apr 2026 · 16:30</span>
-                        </div>
-                    </div>
+                    @endforelse
                 </div>
             </div>
 
@@ -375,4 +300,3 @@
     </div>
 </div>
 @endsection
-

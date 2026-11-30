@@ -2,6 +2,48 @@
 
 @section('title', 'Jadwal Pemotretan')
 
+@php
+    /**
+     * Petakan status booking menjadi label, badge, dan gaya blok kalender.
+     *
+     * @return array{label: string, badge: string, block: string, blockStyle: string, text: string}
+     */
+    $resolveScheduleStatus = function (\App\Models\Schedule $schedule): array {
+        $bookingStatus = $schedule->booking?->status;
+
+        return match ($bookingStatus) {
+            'confirmed', 'completed' => [
+                'label' => 'Terkonfirmasi',
+                'badge' => 'badge-confirmed',
+                'block' => 'bg-admin-gold-bg border border-admin-gold/40',
+                'blockStyle' => '',
+                'text' => 'text-admin-gold',
+            ],
+            'pending' => [
+                'label' => 'Menunggu Bayar',
+                'badge' => 'badge-pending',
+                'block' => 'border',
+                'blockStyle' => 'background-color: rgba(255, 159, 10, 0.08); border-color: rgba(255, 159, 10, 0.45);',
+                'text' => 'text-[#ff9f0a]',
+            ],
+            'cancelled' => [
+                'label' => 'Dibatalkan',
+                'badge' => 'badge-cancelled',
+                'block' => 'border opacity-60',
+                'blockStyle' => 'background-color: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.12);',
+                'text' => 'text-admin-muted',
+            ],
+            default => [
+                'label' => 'Terjadwal',
+                'badge' => 'badge-gold',
+                'block' => 'bg-[#23201a] border border-[#4a3b1d]',
+                'blockStyle' => '',
+                'text' => 'text-[#e5c384]',
+            ],
+        };
+    };
+@endphp
+
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto">
 
@@ -9,7 +51,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h1 class="text-2xl font-semibold text-white tracking-tight">Jadwal Pemotretan</h1>
-            <p class="text-xs text-admin-muted mt-0.5">Kelola jadwal pemotretan dan ketersediaan studio.</p>
+            <p class="text-xs text-admin-muted mt-0.5">Jadwal otomatis terisi dari booking paket customer di website.</p>
         </div>
         <div class="flex items-center gap-3">
             <a href="{{ route('admin.schedule.create') }}" class="btn-admin-gold">
@@ -19,29 +61,33 @@
         </div>
     </div>
 
-    <!-- Calendar Card View (Exact replica from Figma Desktop 04) -->
+    <!-- Calendar Card View -->
     <div class="bg-admin-card border border-admin rounded-xl p-6">
 
         <!-- Top Date Range Pill & Controls -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
             <div class="flex items-center gap-2">
-                <button class="w-7 h-7 rounded border border-admin text-admin-dim hover:text-white flex items-center justify-center">
+                <a href="{{ route('admin.schedule', ['minggu' => $previousWeek]) }}"
+                   class="w-7 h-7 rounded border border-admin text-admin-dim hover:text-white flex items-center justify-center"
+                   aria-label="Minggu sebelumnya">
                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
+                </a>
                 <div class="flex items-center gap-2 bg-[#17171a] border border-admin px-3.5 py-1.5 rounded-lg text-xs font-medium text-white">
                     <i data-lucide="calendar" class="w-3.5 h-3.5 text-admin-gold"></i>
-                    <span>26 Apr 2026 – 02 Mei 2026</span>
+                    <span>{{ $weekStart->translatedFormat('d M Y') }} - {{ $weekEnd->translatedFormat('d M Y') }}</span>
                 </div>
-                <button class="w-7 h-7 rounded border border-admin text-admin-dim hover:text-white flex items-center justify-center">
+                <a href="{{ route('admin.schedule', ['minggu' => $nextWeek]) }}"
+                   class="w-7 h-7 rounded border border-admin text-admin-dim hover:text-white flex items-center justify-center"
+                   aria-label="Minggu berikutnya">
                     <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </button>
+                </a>
+                <a href="{{ route('admin.schedule') }}" class="px-3 py-1 text-xs text-admin-muted hover:text-white">
+                    Minggu Ini
+                </a>
             </div>
 
-            <!-- View Modes -->
-            <div class="flex items-center bg-[#17171a] border border-admin p-0.5 rounded-lg text-xs">
-                <button class="px-3 py-1 rounded bg-admin-gold text-[#0d0d0d] font-semibold">Minggu</button>
-                <button class="px-3 py-1 text-admin-muted hover:text-white">Bulan</button>
-                <button class="px-3 py-1 text-admin-muted hover:text-white">Hari</button>
+            <div class="text-xs text-admin-muted">
+                <span class="text-admin-gold font-semibold">{{ $weekScheduleCount }}</span> jadwal minggu ini
             </div>
         </div>
 
@@ -49,238 +95,122 @@
         <div class="overflow-x-auto custom-scrollbar">
             <div class="min-w-[700px]">
 
-                <!-- Days Header Row (7 days: Sen 26 Apr -> Min 02 Mei) -->
+                <!-- Days Header Row -->
                 <div class="grid grid-cols-8 border-b border-admin-subtle text-xs pb-3 text-center">
                     <div class="text-admin-dim text-left pl-2">Waktu</div>
-                    <div>
-                        <div class="text-admin-dim text-[0.68rem]">Sen.</div>
-                        <div class="text-white font-semibold text-sm">26 Apr</div>
-                    </div>
-                    <div>
-                        <div class="text-admin-dim text-[0.68rem]">Sel.</div>
-                        <div class="text-white font-semibold text-sm">27 Apr</div>
-                    </div>
-                    <div>
-                        <div class="text-admin-dim text-[0.68rem]">Rab.</div>
-                        <div class="text-white font-semibold text-sm">28 Apr</div>
-                    </div>
-                    <div>
-                        <div class="text-admin-dim text-[0.68rem]">Kam.</div>
-                        <div class="text-white font-semibold text-sm">29 Apr</div>
-                    </div>
-                    <div>
-                        <div class="text-admin-dim text-[0.68rem]">Jum.</div>
-                        <div class="text-white font-semibold text-sm">30 Apr</div>
-                    </div>
-                    <div>
-                        <div class="text-admin-dim text-[0.68rem]">Sab.</div>
-                        <div class="text-white font-semibold text-sm">01 Mei</div>
-                    </div>
-                    <div>
-                        <div class="text-admin-dim text-[0.68rem]">Min.</div>
-                        <div class="text-white font-semibold text-sm">02 Mei</div>
-                    </div>
+                    @foreach ($days as $day)
+                        <div>
+                            <div class="text-admin-dim text-[0.68rem]">{{ $day->translatedFormat('D') }}</div>
+                            <div class="font-semibold text-sm {{ $day->isToday() ? 'text-admin-gold' : 'text-white' }}">
+                                {{ $day->translatedFormat('d M') }}
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
 
-                <!-- Hours Rows (08:00 - 17:00) with Slot Blocks -->
+                <!-- Hours Rows with Slot Blocks -->
                 <div class="divide-y divide-admin-subtle/50 text-xs">
+                    @foreach ($hours as $hour)
+                        <div class="grid grid-cols-8 min-h-14 items-stretch">
+                            <div class="text-admin-dim text-[0.72rem] pl-2 flex items-center">{{ sprintf('%02d:00', $hour) }}</div>
 
-                    <!-- 08:00 -->
-                    <div class="grid grid-cols-8 h-12 items-center">
-                        <div class="text-admin-dim text-[0.72rem] pl-2">08:00</div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                    </div>
-
-                    <!-- 09:00 - Contains Graduation booking on 26 Apr & 01 Mei -->
-                    <div class="grid grid-cols-8 h-14 items-center relative">
-                        <div class="text-admin-dim text-[0.72rem] pl-2">09:00</div>
-                        <!-- Sen 26 Apr: Graduation -->
-                        <div class="border-l border-admin-subtle/40 h-full p-1">
-                            <div class="h-full bg-admin-gold-bg border border-admin-gold/40 rounded p-1.5 flex flex-col justify-center cursor-pointer hover:border-admin-gold transition-colors">
-                                <span class="text-[0.72rem] font-semibold text-admin-gold leading-tight">Graduation</span>
-                                <span class="text-[0.62rem] text-admin-muted">1 booking</span>
-                            </div>
+                            @foreach ($days as $day)
+                                @php
+                                    $slotSchedules = $scheduleGrid[$day->toDateString()][$hour] ?? collect();
+                                @endphp
+                                <div class="border-l border-admin-subtle/40 p-1 flex flex-col gap-1">
+                                    @foreach ($slotSchedules as $schedule)
+                                        @php $status = $resolveScheduleStatus($schedule); @endphp
+                                        <div class="{{ $status['block'] }} rounded p-1.5 flex flex-col justify-center hover:border-admin-gold transition-colors"
+                                             style="{{ $status['blockStyle'] }}"
+                                             title="{{ $schedule->title }} · {{ $schedule->start_time }}-{{ $schedule->end_time }} · {{ $status['label'] }}">
+                                            <span class="text-[0.72rem] font-semibold leading-tight truncate {{ $status['text'] }}">
+                                                {{ $schedule->title }}
+                                            </span>
+                                            <span class="text-[0.62rem] text-admin-muted truncate">
+                                                {{ $schedule->start_time }}-{{ $schedule->end_time }} · {{ $schedule->booking?->package?->category ?? $schedule->session_type }}
+                                            </span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endforeach
                         </div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <!-- Sab 01 Mei: Graduation -->
-                        <div class="border-l border-admin-subtle/40 h-full p-1">
-                            <div class="h-full bg-admin-gold-bg border border-admin-gold/40 rounded p-1.5 flex flex-col justify-center cursor-pointer hover:border-admin-gold transition-colors">
-                                <span class="text-[0.72rem] font-semibold text-admin-gold leading-tight">Graduation</span>
-                                <span class="text-[0.62rem] text-admin-muted">1 booking</span>
-                            </div>
-                        </div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                    </div>
-
-                    <!-- 10:00 - Contains Family booking on 28 Apr -->
-                    <div class="grid grid-cols-8 h-14 items-center">
-                        <div class="text-admin-dim text-[0.72rem] pl-2">10:00</div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <!-- Rab 28 Apr: Family -->
-                        <div class="border-l border-admin-subtle/40 h-full p-1">
-                            <div class="h-full bg-[#23201a] border border-[#4a3b1d] rounded p-1.5 flex flex-col justify-center cursor-pointer hover:border-admin-gold transition-colors">
-                                <span class="text-[0.72rem] font-semibold text-[#e5c384] leading-tight">Family</span>
-                                <span class="text-[0.62rem] text-admin-muted">1 booking</span>
-                            </div>
-                        </div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                    </div>
-
-                    <!-- 11:00 -->
-                    <div class="grid grid-cols-8 h-12 items-center">
-                        <div class="text-admin-dim text-[0.72rem] pl-2">11:00</div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                    </div>
-
-                    <!-- 12:00 -->
-                    <div class="grid grid-cols-8 h-12 items-center">
-                        <div class="text-admin-dim text-[0.72rem] pl-2">12:00</div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                    </div>
-
-                    <!-- 13:00 - Contains Portrait on 26 Apr & Event on 30 Apr -->
-                    <div class="grid grid-cols-8 h-14 items-center">
-                        <div class="text-admin-dim text-[0.72rem] pl-2">13:00</div>
-                        <!-- Sen 26 Apr: Portrait -->
-                        <div class="border-l border-admin-subtle/40 h-full p-1">
-                            <div class="h-full bg-admin-gold-bg border border-admin-gold/40 rounded p-1.5 flex flex-col justify-center cursor-pointer hover:border-admin-gold transition-colors">
-                                <span class="text-[0.72rem] font-semibold text-admin-gold leading-tight">Portrait</span>
-                                <span class="text-[0.62rem] text-admin-muted">1 booking</span>
-                            </div>
-                        </div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <!-- Jum 30 Apr: Event -->
-                        <div class="border-l border-admin-subtle/40 h-full p-1">
-                            <div class="h-full bg-[#2a241b] border border-[#524124] rounded p-1.5 flex flex-col justify-center cursor-pointer hover:border-admin-gold transition-colors">
-                                <span class="text-[0.72rem] font-semibold text-[#e5c384] leading-tight">Event</span>
-                                <span class="text-[0.62rem] text-admin-muted">1 booking</span>
-                            </div>
-                        </div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                    </div>
-
-                    <!-- 14:00 - Contains Couple on 27 Apr & Family on 29 Apr -->
-                    <div class="grid grid-cols-8 h-14 items-center">
-                        <div class="text-admin-dim text-[0.72rem] pl-2">14:00</div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <!-- Sel 27 Apr: Couple -->
-                        <div class="border-l border-admin-subtle/40 h-full p-1">
-                            <div class="h-full bg-[#23201a] border border-[#4a3b1d] rounded p-1.5 flex flex-col justify-center cursor-pointer hover:border-admin-gold transition-colors">
-                                <span class="text-[0.72rem] font-semibold text-[#e5c384] leading-tight">Couple</span>
-                                <span class="text-[0.62rem] text-admin-muted">1 booking</span>
-                            </div>
-                        </div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <!-- Kam 29 Apr: Family -->
-                        <div class="border-l border-admin-subtle/40 h-full p-1">
-                            <div class="h-full bg-[#23201a] border border-[#4a3b1d] rounded p-1.5 flex flex-col justify-center cursor-pointer hover:border-admin-gold transition-colors">
-                                <span class="text-[0.72rem] font-semibold text-[#e5c384] leading-tight">Family</span>
-                                <span class="text-[0.62rem] text-admin-muted">1 booking</span>
-                            </div>
-                        </div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                    </div>
-
-                    <!-- 15:00 - Contains Family on 01 Mei -->
-                    <div class="grid grid-cols-8 h-14 items-center">
-                        <div class="text-admin-dim text-[0.72rem] pl-2">15:00</div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <!-- Sab 01 Mei: Family -->
-                        <div class="border-l border-admin-subtle/40 h-full p-1">
-                            <div class="h-full bg-[#23201a] border border-[#4a3b1d] rounded p-1.5 flex flex-col justify-center cursor-pointer hover:border-admin-gold transition-colors">
-                                <span class="text-[0.72rem] font-semibold text-[#e5c384] leading-tight">Family</span>
-                                <span class="text-[0.62rem] text-admin-muted">1 booking</span>
-                            </div>
-                        </div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                    </div>
-
-                    <!-- 16:00 -->
-                    <div class="grid grid-cols-8 h-12 items-center">
-                        <div class="text-admin-dim text-[0.72rem] pl-2">16:00</div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                    </div>
-
-                    <!-- 17:00 -->
-                    <div class="grid grid-cols-8 h-12 items-center">
-                        <div class="text-admin-dim text-[0.72rem] pl-2">17:00</div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                        <div class="border-l border-admin-subtle/40 h-full"></div>
-                    </div>
-
+                    @endforeach
                 </div>
             </div>
         </div>
 
-        <!-- Legend Footer Bar (Exact from Figma) -->
+        <!-- Legend Footer Bar -->
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-5 border-t border-admin-subtle mt-5 text-xs">
-            <div class="flex items-center gap-5">
+            <div class="flex flex-wrap items-center gap-5">
                 <span class="text-admin-dim font-medium">Keterangan Status:</span>
                 <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
-                    <span class="text-admin-muted">Tersedia</span>
-                </div>
-                <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-admin-gold"></span>
-                    <span class="text-admin-muted">Terisi</span>
+                    <span class="text-admin-muted">Terkonfirmasi (Sudah Bayar)</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#ff9f0a]"></span>
-                    <span class="text-admin-muted">Maintenance</span>
+                    <span class="text-admin-muted">Menunggu Pembayaran</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                    <span class="text-admin-muted">Dibatalkan</span>
                 </div>
             </div>
-
-            <a href="#" class="text-admin-gold hover:underline flex items-center gap-1 text-[0.75rem]">
-                <span>Lihat detail jadwal</span>
-                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-            </a>
         </div>
+    </div>
+
+    <!-- Upcoming Schedule List -->
+    <div class="bg-admin-card border border-admin rounded-xl p-6">
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <h2 class="text-base font-semibold text-white">Jadwal Mendatang</h2>
+                <p class="text-xs text-admin-muted mt-0.5">Daftar sesi customer mulai hari ini.</p>
+            </div>
+        </div>
+
+        @if ($upcomingSchedules->isEmpty())
+            <div class="text-center py-10 text-xs text-admin-muted">
+                Belum ada jadwal mendatang. Jadwal akan muncul otomatis saat customer melakukan booking paket.
+            </div>
+        @else
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="text-admin-dim border-b border-admin-subtle">
+                            <th class="pb-3.5 font-medium">Nama Customer</th>
+                            <th class="pb-3.5 font-medium">No. Booking</th>
+                            <th class="pb-3.5 font-medium">Paket</th>
+                            <th class="pb-3.5 font-medium">Tanggal &amp; Jam</th>
+                            <th class="pb-3.5 font-medium">Lokasi</th>
+                            <th class="pb-3.5 font-medium text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-admin-subtle/50">
+                        @foreach ($upcomingSchedules as $schedule)
+                            @php $status = $resolveScheduleStatus($schedule); @endphp
+                            <tr class="hover:bg-white/[0.02] transition-colors">
+                                <td class="py-4 text-white font-medium">
+                                    {{ $schedule->title }}
+                                    @if ($schedule->booking?->customer?->phone)
+                                        <div class="text-[0.68rem] text-admin-dim font-normal">{{ $schedule->booking->customer->phone }}</div>
+                                    @endif
+                                </td>
+                                <td class="py-4 font-semibold text-admin-gold">{{ $schedule->booking?->booking_code ?? '-' }}</td>
+                                <td class="py-4 text-admin-muted">{{ $schedule->booking?->package?->name ?? $schedule->session_type }}</td>
+                                <td class="py-4 text-admin-muted">
+                                    {{ $schedule->date->translatedFormat('d M Y') }} · {{ $schedule->start_time }}-{{ $schedule->end_time }}
+                                </td>
+                                <td class="py-4 text-admin-muted">{{ $schedule->studio_room }}</td>
+                                <td class="py-4 text-center">
+                                    <span class="{{ $status['badge'] }}">{{ $status['label'] }}</span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
     </div>
 </div>
 @endsection
-

@@ -2,7 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Booking;
+use App\Models\Customer;
 use App\Models\GalleryItem;
+use App\Models\Package;
+use App\Models\Payment;
 use App\Models\User;
 use Database\Seeders\GalleryItemSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,10 +27,50 @@ class AdminDashboardTest extends TestCase
 
     public function test_admin_dashboard_can_be_rendered(): void
     {
+        $customer = Customer::factory()->create(['name' => 'Rina Amelia']);
+        $package = Package::factory()->create([
+            'name' => 'Graduation Gold',
+            'category' => 'Graduation',
+        ]);
+        $booking = Booking::factory()->create([
+            'booking_code' => 'BK-20261130-DASH',
+            'customer_id' => $customer->id,
+            'package_id' => $package->id,
+            'status' => 'confirmed',
+        ]);
+        Payment::factory()->create([
+            'booking_id' => $booking->id,
+            'amount' => 1500000,
+            'status' => 'paid',
+            'paid_at' => now(),
+        ]);
+
+        $customer = \App\Models\Customer::factory()->create(['name' => 'Rina Amelia']);
+        $package = \App\Models\Package::factory()->create([
+            'name' => 'Graduation Gold',
+            'category' => 'Graduation',
+        ]);
+        $booking = \App\Models\Booking::factory()->create([
+            'booking_code' => 'BK-20261130-DASH',
+            'customer_id' => $customer->id,
+            'package_id' => $package->id,
+            'status' => 'confirmed',
+        ]);
+        \App\Models\Payment::factory()->create([
+            'booking_id' => $booking->id,
+            'amount' => 1500000,
+            'status' => 'paid',
+            'paid_at' => now(),
+        ]);
+
         $response = $this->get('/admin');
         $response->assertStatus(200);
         $response->assertSee('Good Morning, Admin!');
         $response->assertSee('Tingkat Booking 7 Hari Terakhir');
+        $response->assertSee('Rp 1.500.000');
+        $response->assertSee('BK-20261130-DASH');
+        $response->assertSee('Rina Amelia');
+        $response->assertSee('Graduation Gold');
     }
 
     public function test_admin_bookings_can_be_rendered(): void
@@ -80,7 +124,7 @@ class AdminDashboardTest extends TestCase
     {
         $response = $this->get('/admin/customer');
         $response->assertStatus(200);
-        $response->assertSee('Rina Amelia');
+        $response->assertSee('Customer');
         $response->assertSee('Total Pelanggan');
     }
 

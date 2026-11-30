@@ -95,6 +95,17 @@ class BookingController extends Controller
                 'notes' => $validated['notes'] ?? null,
             ]);
 
+            $booking->schedule()->create([
+                'title' => $customer->name,
+                'session_type' => $package->category,
+                'date' => $booking->session_date,
+                'start_time' => $booking->start_time,
+                'end_time' => $booking->end_time,
+                'studio_room' => $booking->studio_room,
+                'status' => 'scheduled',
+                'notes' => $booking->notes,
+            ]);
+
             Payment::query()->create([
                 'booking_id' => $booking->id,
                 'invoice_number' => 'INV-'.date('Ymd').'-'.strtoupper(Str::random(4)),

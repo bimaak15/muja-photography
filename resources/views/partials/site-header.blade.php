@@ -42,7 +42,7 @@
                 <ul class="nav-links">
                     <li><a href="{{ route('home') }}">Beranda</a></li>
                     <li><a href="{{ route('paket') }}">Paket &amp; Harga</a></li>
-                    <li><a href="{{ route('kontak') }}">Kontak</a></li>
+                    <li><a href="{{ route('status') }}">Lacak Status</a></li>
                     <li><a href="{{ route('booking') }}">Booking Sekarang</a></li>
                 </ul>
             </div>
