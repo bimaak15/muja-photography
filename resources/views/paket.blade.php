@@ -312,6 +312,8 @@
     ];
 @endphp
 
+
+
 @section('content')
 
     @include('partials.site-header')
@@ -319,172 +321,173 @@
     <main>
 
         {{-- ============================================================
-             HERO HALAMAN - background foto sementara
+             HERO HALAMAN PAKET
         ============================================================ --}}
-        <section class="price-hero">
-            <div class="price-hero__bg">
-                <picture>
-                    <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2862-600.webp') }}"
-                        type="image/webp">
-                    <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2862-1200.webp') }}"
-                        type="image/webp">
+        <section class="mx-auto max-w-7xl px-5 pt-12 md:px-10 md:pt-16">
+            <div class="grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]">
+                <div>
+                    <p class="eyebrow">Packages &amp; Pricing · 2026</p>
+                    <h1 class="mt-6 font-editorial text-5xl leading-[1.02] font-light tracking-wider uppercase md:text-7xl">
+                        An investment <em class="lowercase">in memories</em> that last
+                    </h1>
+                    <p class="mt-8 max-w-xl font-body text-sm leading-relaxed text-stone md:text-base">
+                        Pricelist resmi 2026, dari pre-wedding, engagement, siraman, hingga paket
+                        wedding lengkap. Isi paket dan harganya kami tulis apa adanya, tanpa biaya tersembunyi.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
                     <img src="{{ asset('img/hero/mjp_2862.webp') }}"
-                        alt="Pasangan pengantin di depan backdrop bertema galaksi - MujaPhotography">
-                </picture>
+                         alt="Pasangan pengantin di depan backdrop bertema galaksi - MujaPhotography"
+                         class="aspect-[3/4] w-full rounded-none object-cover">
+                    <img src="{{ asset('SCRL_0046.webp') }}"
+                         alt="Detail sesi foto MujaPhotography"
+                         class="mt-10 aspect-[3/4] w-full rounded-none object-cover"
+                         loading="lazy">
+                </div>
             </div>
-            <div class="price-hero__content">
-                <p class="price-hero__ornament" aria-hidden="true">✦</p>
-                <span class="section-label">Paket &amp; Harga</span>
-                <h1 class="price-hero__title">
-                    Investasi untuk <em>Kenangan</em><br>yang Tak Terulang
-                </h1>
-                <p class="price-hero__sub">
-                    Pricelist resmi 2026 - dari pre-wedding, engagement, siraman,
-                    hingga paket wedding lengkap. Isi paket dan harganya kami
-                    tulis apa adanya, tanpa biaya tersembunyi.
+
+            {{-- Navigasi kategori --}}
+            <nav class="mt-16 flex flex-wrap gap-x-8 gap-y-3 border-y border-neutral-300 py-5" aria-label="Kategori paket">
+                <a href="#paket-wedding" class="font-editorial text-xl text-ink italic hover:text-stone">wedding</a>
+                @foreach ($kategoriLain as $kategori)
+                    <a href="#kategori-{{ \Illuminate\Support\Str::slug($kategori['judul']) }}"
+                       class="font-editorial text-xl text-ink italic hover:text-stone">
+                        {{ strtolower($kategori['judul']) }}
+                    </a>
+                @endforeach
+                <a href="#faq" class="ml-auto font-body text-[0.65rem] tracking-[0.22em] text-stone uppercase hover:text-ink">FAQ</a>
+            </nav>
+        </section>
+
+        {{-- ============================================================
+             PAKET WEDDING - pemilih lokasi acara
+        ============================================================ --}}
+        <section id="paket-wedding" class="scroll-mt-24">
+            <div id="daftar-paket" class="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+                <div class="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
+                    <div>
+                        <p class="eyebrow">01 · Wedding</p>
+                        <h2 class="mt-4 font-editorial text-4xl font-light tracking-wider uppercase md:text-6xl">
+                            The <em class="lowercase">wedding</em> Collection
+                        </h2>
+                        <p class="mt-5 max-w-lg font-body text-sm leading-relaxed text-stone">
+                            Untuk akad, temu keluarga, dan resepsi. Pilih dulu lokasi acaranya, isi paket dan harganya menyesuaikan.
+                        </p>
+                    </div>
+
+                    <div class="flex border border-neutral-800" role="tablist" aria-label="Lokasi acara">
+                        <button type="button" data-venue-tab="rumah" role="tab" aria-selected="true"
+                                class="venue-tab bg-ink px-5 py-2.5 font-body text-xs tracking-widest text-cream uppercase transition-colors">
+                            Wedding Rumah
+                        </button>
+                        <button type="button" data-venue-tab="gedung" role="tab" aria-selected="false"
+                                class="venue-tab px-5 py-2.5 font-body text-xs tracking-widest text-ink uppercase transition-colors">
+                            Wedding Gedung
+                        </button>
+                    </div>
+                </div>
+
+                @foreach (['rumah' => $weddingRumah, 'gedung' => $weddingGedung] as $venue => $venuePackages)
+                    <div data-venue-panel="{{ $venue }}" @class(['mt-14 grid gap-6 lg:grid-cols-3', 'hidden' => $venue === 'gedung'])>
+                        @foreach ($venuePackages as $item)
+                            <article @class([
+                                'relative flex flex-col rounded-none border p-8',
+                                'border-ink bg-charcoal text-cream' => $item['unggulan'],
+                                'border-neutral-300 bg-cream' => ! $item['unggulan'],
+                            ])>
+                                @if ($item['unggulan'])
+                                    <span class="absolute top-0 right-8 -translate-y-1/2 border border-ink bg-cream px-3 py-1 font-body text-[0.6rem] tracking-[0.2em] text-ink uppercase">
+                                        Paling Diminati
+                                    </span>
+                                @endif
+
+                                <p @class(['eyebrow', 'text-neutral-500' => $item['unggulan']])>Wedding {{ ucfirst($venue) }}</p>
+                                <h3 class="mt-3 font-editorial text-4xl italic">{{ strtolower($item['nama']) }}</h3>
+
+                                <div @class([
+                                    'mt-6 border-y py-5',
+                                    'border-neutral-800' => $item['unggulan'],
+                                    'border-neutral-300' => ! $item['unggulan'],
+                                ])>
+                                    <p class="font-editorial text-4xl font-light">
+                                        <span class="align-top font-body text-xs tracking-widest">Rp</span>
+                                        {{ number_format($item['harga'], 0, ',', '.') }}
+                                    </p>
+                                    <p @class(['mt-1 font-body text-[0.62rem] tracking-[0.2em] uppercase', 'text-neutral-500' => $item['unggulan'], 'text-stone' => ! $item['unggulan']])>
+                                        Akad · Temu · Resepsi
+                                    </p>
+                                </div>
+
+                                <ul @class(['mt-6 flex-1 space-y-3 font-body text-sm', 'text-neutral-300' => $item['unggulan'], 'text-stone' => ! $item['unggulan']])>
+                                    @foreach ($item['fitur'] as $fitur)
+                                        <li>{{ $fitur }}</li>
+                                    @endforeach
+                                </ul>
+
+                                <a href="{{ route('booking', ['paket' => 'wedding-'.$venue.'-'.\Illuminate\Support\Str::slug($item['nama'])]) }}"
+                                   @class([
+                                       'mt-8 inline-flex justify-center rounded-none border px-6 py-3 font-body text-xs tracking-widest uppercase transition-colors duration-300',
+                                       'border-cream bg-cream text-ink hover:bg-transparent hover:text-cream' => $item['unggulan'],
+                                       'border-neutral-800 text-ink hover:bg-ink hover:text-cream' => ! $item['unggulan'],
+                                   ])>
+                                    Pilih Paket {{ $item['nama'] }}
+                                </a>
+                            </article>
+                        @endforeach
+                    </div>
+                @endforeach
+
+                <p class="mt-10 font-body text-xs leading-relaxed text-stone">
+                    Harga belum termasuk transportasi. File hanya bertahan 60 hari di Google Drive.
+                    Butuh kombinasi lain? <a href="{{ route('kontak') }}" class="border-b border-neutral-800 text-ink">Hubungi kami</a> untuk paket custom.
                 </p>
             </div>
         </section>
 
         {{-- ============================================================
-             PAKET WEDDING - dengan pemilih lokasi acara & background SCRL_0046.webp
+             PAKET LAINNYA - daftar editorial
         ============================================================ --}}
-        <section class="muja-section price-section price-section--photo" id="daftar-paket">
-            <div class="price-section__bg" aria-hidden="true">
-                <img src="{{ asset('SCRL_0046.webp') }}" alt="" loading="lazy">
-            </div>
-            <div class="muja-container price-section__inner">
-                <div class="price-header">
-                    <span class="section-label">Wedding</span>
-                    <h2 class="section-heading">Paket <em>Wedding</em></h2>
-                    <div class="gold-line gold-line--center"></div>
-                    <p class="section-body price-intro">
-                        Untuk akad, temu keluarga, dan resepsi. Pilih dulu lokasi
-                        acaranya - isi paket dan harganya menyesuaikan.
-                    </p>
-                </div>
+        <section id="paket-lain" class="bg-charcoal text-cream">
+            <div class="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+                <p class="eyebrow text-neutral-500">02 · Sessions</p>
+                <h2 class="mt-4 font-editorial text-4xl font-light tracking-wider uppercase md:text-6xl">
+                    Intimate <em class="lowercase">sessions</em>
+                </h2>
+                <p class="mt-5 max-w-lg font-body text-sm leading-relaxed text-neutral-400">
+                    Engagement, pre-wedding, siraman, akad only, hingga wisuda, masing-masing punya paket sendiri dengan isi yang jelas.
+                </p>
 
-                <div class="venue-switch">
-                    <input class="venue-switch__input" type="radio" name="venue" id="venue-rumah" checked>
-                    <input class="venue-switch__input" type="radio" name="venue" id="venue-gedung">
-
-                    <div class="venue-switch__labels">
-                        <label class="venue-switch__label" for="venue-rumah">Wedding Rumah</label>
-                        <label class="venue-switch__label" for="venue-gedung">Wedding Gedung</label>
-                    </div>
-
-                    <div class="price-grid price-grid--venue" data-venue="rumah">
-                        @foreach ($weddingRumah as $item)
-                            <article class="price-card {{ $item['unggulan'] ? 'price-card--featured' : '' }}">
-                                @if ($item['unggulan'])
-                                    <span class="price-badge">Paling Diminati</span>
-                                @endif
-
-                                <h3 class="price-name">{{ $item['nama'] }}</h3>
-                                <p class="price-tagline">Wedding Rumah</p>
-
-                                <div class="price-value">
-                                    <span class="price-currency">Rp</span>
-                                    <span class="price-amount">{{ number_format($item['harga'], 0, ',', '.') }}</span>
-                                </div>
-                                <p class="price-unit">AKAD · TEMU · RESEPSI</p>
-
-                                <ul class="price-features">
-                                    @foreach ($item['fitur'] as $fitur)
-                                        <li>{{ $fitur }}</li>
-                                    @endforeach
-                                </ul>
-
-                                <a href="{{ route('booking', ['paket' => 'wedding-rumah-'.\Illuminate\Support\Str::slug($item['nama'])]) }}"
-                                    class="price-cta {{ $item['unggulan'] ? 'btn-gold' : 'btn-outline-gold' }}">
-                                    Pilih Paket {{ $item['nama'] }}
-                                </a>
-                            </article>
-                        @endforeach
-                    </div>
-
-                    <div class="price-grid price-grid--venue" data-venue="gedung">
-                        @foreach ($weddingGedung as $item)
-                            <article class="price-card {{ $item['unggulan'] ? 'price-card--featured' : '' }}">
-                                @if ($item['unggulan'])
-                                    <span class="price-badge">Paling Diminati</span>
-                                @endif
-
-                                <h3 class="price-name">{{ $item['nama'] }}</h3>
-                                <p class="price-tagline">Wedding Gedung</p>
-
-                                <div class="price-value">
-                                    <span class="price-currency">Rp</span>
-                                    <span class="price-amount">{{ number_format($item['harga'], 0, ',', '.') }}</span>
-                                </div>
-                                <p class="price-unit">AKAD · TEMU · RESEPSI</p>
-
-                                <ul class="price-features">
-                                    @foreach ($item['fitur'] as $fitur)
-                                        <li>{{ $fitur }}</li>
-                                    @endforeach
-                                </ul>
-
-                                <a href="{{ route('booking', ['paket' => 'wedding-gedung-'.\Illuminate\Support\Str::slug($item['nama'])]) }}"
-                                    class="price-cta {{ $item['unggulan'] ? 'btn-gold' : 'btn-outline-gold' }}">
-                                    Pilih Paket {{ $item['nama'] }}
-                                </a>
-                            </article>
-                        @endforeach
-                    </div>
-
-                    <p class="price-note">
-                        Harga belum termasuk transportasi. File hanya bertahan
-                        60 hari di Google Drive. Butuh kombinasi lain?
-                        <a href="{{ route('kontak') }}">Hubungi kami</a> untuk paket custom.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        {{-- ============================================================
-             PAKET LAINNYA
-        ============================================================ --}}
-        <section class="muja-section price-section price-section--photo" id="paket-lain">
-            <div class="price-section__bg" aria-hidden="true">
-                <img src="{{ asset('SCRL_0052.webp') }}" alt="" loading="lazy">
-            </div>
-            <div class="muja-container price-section__inner">
-                <div class="price-header">
-                    <span class="section-label">Paket Lainnya</span>
-                    <h2 class="section-heading">Sesi <em>Tersendiri</em></h2>
-                    <div class="gold-line gold-line--center"></div>
-                    <p class="section-body price-intro">
-                        Engagement, pre-wedding, siraman, akad only, hingga wisuda,
-                        masing-masing punya paket sendiri dengan isi yang jelas.
-                    </p>
-                </div>
-
-                <div class="price-list">
+                <div class="mt-14 divide-y divide-neutral-800 border-y border-neutral-800">
                     @foreach ($kategoriLain as $kategori)
-                        <div class="price-row">
-                            <div class="price-row__label">
-                                <h3 class="price-row__title">{{ $kategori['judul'] }}</h3>
+                        <div id="kategori-{{ \Illuminate\Support\Str::slug($kategori['judul']) }}"
+                             class="grid scroll-mt-24 gap-8 py-12 lg:grid-cols-[1fr_3fr]">
+                            <div>
+                                <p class="font-body text-xs text-neutral-500">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</p>
+                                <h3 class="mt-2 font-editorial text-4xl italic">+ {{ strtolower($kategori['judul']) }}</h3>
                                 @if ($kategori['catatan'])
-                                    <p class="price-row__catatan">{{ $kategori['catatan'] }}</p>
+                                    <p class="mt-3 font-body text-[0.62rem] tracking-[0.2em] text-neutral-500 uppercase">{{ $kategori['catatan'] }}</p>
                                 @endif
                             </div>
 
-                            <div class="price-row__items">
+                            <div class="grid gap-5 md:grid-cols-2">
                                 @foreach ($kategori['items'] as $item)
-                                    <div class="price-mini">
-                                        <div class="price-mini__head">
-                                            <h4 class="price-mini__name">{{ $item['nama'] }}</h4>
-                                            <p class="price-mini__price">
-                                                <span>Rp</span>{{ number_format($item['harga'], 0, ',', '.') }}
+                                    <div class="flex flex-col rounded-none border border-neutral-800 p-6">
+                                        <div class="flex items-start justify-between gap-4 border-b border-neutral-800 pb-4">
+                                            <h4 class="font-editorial text-2xl">{{ $item['nama'] }}</h4>
+                                            <p class="shrink-0 font-editorial text-2xl font-light">
+                                                <span class="font-body text-[0.6rem] tracking-widest">Rp</span>
+                                                {{ number_format($item['harga'], 0, ',', '.') }}
                                             </p>
                                         </div>
-                                        <ul class="price-mini__features">
+                                        <ul class="mt-4 flex-1 space-y-2 font-body text-sm text-neutral-400">
                                             @foreach ($item['fitur'] as $fitur)
                                                 <li>{{ $fitur }}</li>
                                             @endforeach
                                         </ul>
-                                        <a class="price-mini__link" href="{{ route('booking', ['paket' => \Illuminate\Support\Str::slug($kategori['judul'].' '.$item['nama'])]) }}">Pesan paket ini</a>
+                                        <a href="{{ route('booking', ['paket' => \Illuminate\Support\Str::slug($kategori['judul'].' '.$item['nama'])]) }}"
+                                           class="mt-6 self-start border-b border-neutral-500 pb-1 font-body text-[0.65rem] tracking-[0.22em] text-cream uppercase transition-colors hover:border-cream">
+                                            Pesan paket ini â†’
+                                        </a>
                                     </div>
                                 @endforeach
                             </div>
@@ -497,19 +500,23 @@
         {{-- ============================================================
              FAQ
         ============================================================ --}}
-        <section class="muja-section faq-section" id="faq">
-            <div class="muja-container">
-                <div class="faq-header">
-                    <span class="section-label">Pertanyaan Umum</span>
-                    <h2 class="section-heading">Sebelum Anda <em>Memesan</em></h2>
-                    <div class="gold-line gold-line--center"></div>
+        <section id="faq" class="scroll-mt-24">
+            <div class="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:px-10 md:py-28 lg:grid-cols-[1fr_2fr]">
+                <div>
+                    <p class="eyebrow">FAQ</p>
+                    <h2 class="mt-4 font-editorial text-4xl font-light tracking-wider uppercase md:text-5xl">
+                        Before <em class="lowercase">you</em> Book
+                    </h2>
                 </div>
 
-                <div class="faq-list">
+                <div class="divide-y divide-neutral-300 border-y border-neutral-300">
                     @foreach ($faq as $item)
-                        <details class="faq-item">
-                            <summary>{{ $item['tanya'] }}</summary>
-                            <p class="faq-answer">{{ $item['jawab'] }}</p>
+                        <details class="group py-6">
+                            <summary class="flex cursor-pointer list-none items-center justify-between gap-6 font-editorial text-2xl text-ink [&::-webkit-details-marker]:hidden">
+                                <span>{{ $item['tanya'] }}</span>
+                                <span class="font-body text-lg text-stone transition-transform duration-300 group-open:rotate-45">+</span>
+                            </summary>
+                            <p class="mt-4 max-w-2xl font-body text-sm leading-relaxed text-stone">{{ $item['jawab'] }}</p>
                         </details>
                     @endforeach
                 </div>
@@ -517,35 +524,32 @@
         </section>
 
         {{-- ============================================================
-             CTA - Booking + Kontak
+             CTA
         ============================================================ --}}
-        <section class="muja-section cta-section" id="booking-cta" style="padding: 0;">
-            <div class="cta-bg">
-                <picture>
-                    <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2682-600.webp') }}"
-                        type="image/webp">
-                    <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2682-1200.webp') }}"
-                        type="image/webp">
+        <section id="booking-cta" class="border-t border-neutral-300">
+            <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 md:px-10 md:py-28 lg:grid-cols-2">
+                <div class="border border-neutral-300 p-4">
                     <img src="{{ asset('img/hero/mjp_2682.webp') }}"
-                        alt="Pengantin tertawa bersama di depan lampu gantung - MujaPhotography" loading="lazy">
-                </picture>
-            </div>
-            <div class="cta-content">
-                <p class="cta-ornament">✦</p>
-                <h2 class="cta-heading">
-                    Sudah Menemukan<br>Paket <em>Anda?</em>
-                </h2>
-                <p class="cta-body">
-                    Amankan tanggal sebelum jadwal penuh. Konsultasi gratis, tanpa
-                    komitmen - cukup mulai dari satu percakapan.
-                </p>
-                <div>
-                    <a href="{{ route('booking') }}" class="btn-gold">Pesan Sekarang</a>
-                    <a href="{{ route('kontak') }}" class="btn-outline-gold">Hubungi Kami</a>
+                         alt="Pengantin tertawa bersama di depan lampu gantung - MujaPhotography"
+                         class="aspect-[4/3] w-full rounded-none object-cover"
+                         loading="lazy">
                 </div>
-                <p class="cta-contact">
-                    WhatsApp 0857-0671-7773 · mujaphotographyy@gmail.com
-                </p>
+                <div>
+                    <p class="eyebrow">Ready?</p>
+                    <h2 class="mt-4 font-editorial text-4xl font-light tracking-wider uppercase md:text-6xl">
+                        Found <em class="lowercase">your</em> Package?
+                    </h2>
+                    <p class="mt-6 max-w-md font-body text-sm leading-relaxed text-stone">
+                        Amankan tanggal sebelum jadwal penuh. Konsultasi gratis, tanpa komitmen.
+                    </p>
+                    <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+                        <a href="{{ route('booking') }}" class="btn-editorial-solid">Pesan Sekarang</a>
+                        <a href="{{ route('kontak') }}" class="btn-editorial">Hubungi Kami</a>
+                    </div>
+                    <p class="mt-8 font-body text-xs tracking-wide text-stone">
+                        WhatsApp 0857-0671-7773 · mujaphotographyy@gmail.com
+                    </p>
+                </div>
             </div>
         </section>
 
@@ -554,3 +558,31 @@
     @include('partials.site-footer')
 
 @endsection
+
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabs = document.querySelectorAll('[data-venue-tab]');
+            const panels = document.querySelectorAll('[data-venue-panel]');
+
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    const venue = tab.dataset.venueTab;
+
+                    tabs.forEach(function (other) {
+                        const isActive = other === tab;
+                        other.classList.toggle('bg-ink', isActive);
+                        other.classList.toggle('text-cream', isActive);
+                        other.classList.toggle('text-ink', !isActive);
+                        other.setAttribute('aria-selected', String(isActive));
+                    });
+
+                    panels.forEach(function (panel) {
+                        panel.classList.toggle('hidden', panel.dataset.venuePanel !== venue);
+                    });
+                });
+            });
+        });
+    </script>
+@endpush
+

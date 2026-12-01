@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,46 +7,21 @@
         <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
         <title>@yield('title', 'MujaPhotography') | MujaPhotography</title>
 
-        {{-- Google Fonts: Bebas Neue (display) + Inter (body) + Cormorant Garamond (elegant serif) --}}
+        {{-- Google Fonts: Cormorant Garamond (editorial serif) + Plus Jakarta Sans (body) --}}
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 
-        {{-- Hero CSS dari library/hero --}}
         @stack('head_styles')
-        <link rel="stylesheet" href="{{ asset('hero.min.css') }}">
 
-        {{-- Custom hero enhancements: dark overlay, wedding typography, gold accents --}}
-        <link rel="stylesheet" href="{{ asset('hero-custom.css') }}">
-
-        {{-- Main content sections --}}
-        <link rel="stylesheet" href="{{ asset('main-sections.css') }}">
-
-        {{-- Gallery library integration --}}
-        <link rel="stylesheet" href="{{ asset('gallery-custom.css') }}">
-
-        {{-- Navbar CSS dari library/navbar --}}
-        <link rel="stylesheet" href="{{ asset('navbar.css') }}">
-
-        {{-- Vite (Tailwind + app.css) --}}
+        {{-- Vite (Tailwind) --}}
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
         {{-- Page-specific styles --}}
         @stack('page_styles')
     </head>
-    <body>
-        <div class="wrapper">
-            @yield('content')
-        </div>
-
-        {{-- Navbar JS dari library/navbar (GSAP + script) --}}
-        <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-        <script src="{{ asset('ScrollTrigger.min.js') }}"></script>
-        <script src="{{ asset('imagesloaded.pkgd.min.js') }}"></script>
-        <script src="{{ asset('navbar.js') }}"></script>
-
-        {{-- Gallery section (scroll-driven grid dari library/gallery) --}}
-        <script src="{{ asset('gallery.js') }}"></script>
+    <body class="bg-cream font-body text-ink antialiased selection:bg-ink selection:text-cream">
+        @yield('content')
 
         {{-- Skrip tambahan per halaman --}}
         @stack('scripts')

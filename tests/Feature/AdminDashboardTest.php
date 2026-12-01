@@ -45,24 +45,6 @@ class AdminDashboardTest extends TestCase
             'paid_at' => now(),
         ]);
 
-        $customer = \App\Models\Customer::factory()->create(['name' => 'Rina Amelia']);
-        $package = \App\Models\Package::factory()->create([
-            'name' => 'Graduation Gold',
-            'category' => 'Graduation',
-        ]);
-        $booking = \App\Models\Booking::factory()->create([
-            'booking_code' => 'BK-20261130-DASH',
-            'customer_id' => $customer->id,
-            'package_id' => $package->id,
-            'status' => 'confirmed',
-        ]);
-        \App\Models\Payment::factory()->create([
-            'booking_id' => $booking->id,
-            'amount' => 1500000,
-            'status' => 'paid',
-            'paid_at' => now(),
-        ]);
-
         $response = $this->get('/admin');
         $response->assertStatus(200);
         $response->assertSee('Good Morning, Admin!');

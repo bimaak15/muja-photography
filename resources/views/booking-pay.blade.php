@@ -3,37 +3,29 @@
 @section('title', 'Pembayaran Pesanan')
 @section('meta_description', 'Selesaikan pembayaran booking fotografi MujaPhotography melalui Midtrans Snap.')
 
-@push('page_styles')
-    <link rel="stylesheet" href="{{ asset('booking.css') }}">
-@endpush
-
 @section('content')
     @include('partials.site-header')
 
-    <main class="booking-page">
-        <div class="booking-page__bg" aria-hidden="true">
-            <img src="{{ asset('SCRL_0046.webp') }}" alt="" loading="lazy">
-        </div>
-
-        <div class="booking-wrap booking-wrap--narrow">
-            <div class="booking-header">
-                <span class="section-label">Invoice Pembayaran</span>
-                <h1 class="booking-title">
-                    Selesaikan <em>Pembayaran</em>
+    <main class="overflow-x-hidden">
+        <section class="mx-auto max-w-3xl px-5 py-14 md:px-10 md:py-20">
+            <div class="text-center">
+                <p class="eyebrow">Invoice Pembayaran</p>
+                <h1 class="mt-4 font-editorial text-4xl font-light tracking-wider text-ink uppercase md:text-6xl">
+                    Selesaikan <em class="lowercase">Pembayaran</em>
                 </h1>
-                <div class="gold-line gold-line--center"></div>
-                <p class="booking-subtitle">
-                    Kode Booking: <strong style="color: #e8d5b0;">{{ $booking->booking_code }}</strong>
-                    · Invoice: <strong style="color: #e8d5b0;">{{ $payment->invoice_number }}</strong>
+                <div class="mx-auto mt-6 h-px w-16 bg-neutral-400"></div>
+                <p class="mt-6 font-body text-xs tracking-wider text-stone uppercase">
+                    Kode Booking: <strong class="font-semibold text-ink">{{ $booking->booking_code }}</strong>
+                    · Invoice: <strong class="font-semibold text-ink">{{ $payment->invoice_number }}</strong>
                 </p>
             </div>
 
-            <div class="booking-card">
+            <div class="mt-12 rounded-none border border-neutral-300 bg-cream p-6 sm:p-10">
                 <!-- Status Badge -->
-                <div class="invoice-head">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-300 pb-6">
                     <div>
-                        <p class="invoice-info-title">Status Pembayaran</p>
-                        <p class="invoice-info-main">
+                        <p class="field-label">Status Pembayaran</p>
+                        <p class="mt-1 font-editorial text-2xl text-ink">
                             @if ($payment->status === 'paid')
                                 Pembayaran Lunas
                             @elseif ($payment->status === 'expired')
@@ -45,63 +37,67 @@
                             @endif
                         </p>
                     </div>
-                    <span class="invoice-badge {{ $payment->status === 'paid' ? 'invoice-badge--paid' : '' }}">
+                    <span @class([
+                        'rounded-none border px-3.5 py-1.5 font-body text-[0.65rem] tracking-[0.2em] uppercase',
+                        'border-emerald-800 bg-emerald-950 text-emerald-100' => $payment->status === 'paid',
+                        'border-neutral-800 text-ink' => $payment->status !== 'paid',
+                    ])>
                         {{ strtoupper($payment->status) }}
                     </span>
                 </div>
 
                 <!-- Detail Pemesan & Paket -->
-                <div class="invoice-grid">
+                <div class="grid gap-8 border-b border-neutral-300 py-8 sm:grid-cols-2">
                     <div>
-                        <p class="invoice-info-title">Data Pemesan</p>
-                        <p class="invoice-info-main">{{ $booking->customer->name }}</p>
-                        <p class="invoice-info-sub">{{ $booking->customer->phone }} · {{ $booking->customer->email }}</p>
-                        <p class="invoice-info-sub">{{ $booking->customer->address }}</p>
+                        <p class="field-label">Data Pemesan</p>
+                        <p class="mt-2 font-editorial text-2xl text-ink">{{ $booking->customer->name }}</p>
+                        <p class="mt-1 font-body text-xs text-stone">{{ $booking->customer->phone }} · {{ $booking->customer->email }}</p>
+                        <p class="mt-2 font-body text-xs leading-relaxed text-stone">{{ $booking->customer->address }}</p>
                     </div>
 
                     <div>
-                        <p class="invoice-info-title">Detail Paket &amp; Sesi</p>
-                        <p class="invoice-info-main">{{ $booking->package?->name ?? 'Paket Studio' }}</p>
-                        <p class="invoice-info-sub">
+                        <p class="field-label">Detail Paket &amp; Sesi</p>
+                        <p class="mt-2 font-editorial text-2xl text-ink">{{ $booking->package?->name ?? 'Paket Studio' }}</p>
+                        <p class="mt-1 font-body text-xs text-stone">
                             Tanggal: {{ $booking->session_date->translatedFormat('d M Y') }} ({{ $booking->start_time }} WIB)
                         </p>
-                        <p class="invoice-info-sub">
+                        <p class="mt-1 font-body text-xs text-stone">
                             Tipe: {{ $payment->payment_type === 'deposit' ? 'Down Payment (DP)' : 'Pelunasan Penuh' }}
                         </p>
                     </div>
                 </div>
 
                 <!-- Nominal -->
-                <div class="invoice-amount-box">
+                <div class="flex flex-col justify-between gap-4 border-b border-neutral-300 py-8 sm:flex-row sm:items-end">
                     <div>
-                        <p class="invoice-info-title" style="margin-bottom: 0.2rem;">Total Tagihan Sekarang</p>
-                        <p class="invoice-info-sub">Dari total harga paket Rp {{ number_format($booking->total_price, 0, ',', '.') }}</p>
+                        <p class="field-label">Total Tagihan Sekarang</p>
+                        <p class="mt-1 font-body text-xs text-stone">Dari total harga paket Rp {{ number_format($booking->total_price, 0, ',', '.') }}</p>
                     </div>
-                    <div class="booking-summary-total__amount">
+                    <div class="font-editorial text-4xl font-light text-ink">
                         Rp {{ number_format($payment->amount, 0, ',', '.') }}
                     </div>
                 </div>
 
                 @if ($snapError)
-                    <div class="booking-alert">
+                    <div class="mt-6 rounded-none border border-red-800/40 bg-red-50 px-5 py-4 font-body text-xs text-red-900">
                         {{ $snapError }}
                     </div>
                 @endif
 
                 <!-- Action Buttons -->
-                <div class="invoice-actions">
+                <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                     @if ($payment->status === 'pending' && $snapToken)
-                        <button id="pay-button" type="button" class="booking-submit-btn" style="margin-top: 0;">
+                        <button id="pay-button" type="button" class="btn-editorial-solid flex-1">
                             Bayar Sekarang via Midtrans
                         </button>
                     @endif
 
-                    <a href="{{ route('status', ['kode' => $booking->booking_code]) }}" class="booking-ghost-btn">
+                    <a href="{{ route('status', ['kode' => $booking->booking_code]) }}" class="btn-editorial flex-1">
                         Cek Status Pesanan
                     </a>
                 </div>
             </div>
-        </div>
+        </section>
     </main>
 
     @include('partials.site-footer')

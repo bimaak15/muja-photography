@@ -5,434 +5,259 @@
     'MujaPhotography - Jasa fotografi profesional untuk wedding, pre-wedding, sesi personal,
     dan peliputan acara publik di Surabaya. Pesan sesi sekarang.')
 
-@section('content')
+@php
+    /**
+     * Foto cadangan per slot galeri (dipakai jika slot belum diatur dari Dashboard Admin).
+     */
+    $defaultFallbacks = [
+        1 => 'img/hero/mjp_2866.webp',
+        2 => 'SCRL_0044.webp',
+        3 => 'img/hero/mjp_2862.webp',
+        4 => 'SCRL_0006.webp',
+        5 => 'SCRL_0052.webp',
+        6 => 'img/hero/mjp_2609.webp',
+        7 => 'SCRL_0037.webp',
+        8 => 'SCRL_0060.webp',
+        9 => 'img/hero/mjp_2862.webp',
+        10 => 'SCRL_0043.webp',
+        11 => 'SCRL_0051.webp',
+        12 => 'img/hero/mjp_2609.webp',
+        13 => 'SCRL_0036.webp',
+        14 => 'img/hero/mjp_2599.webp',
+        15 => 'SCRL_0046.webp',
+        16 => 'SCRL_0053.webp',
+        17 => 'img/hero/mjp_2614.webp',
+    ];
 
+    $slotImage = function (int $position) use ($galleryItems, $defaultFallbacks): array {
+        $item = isset($galleryItems) ? $galleryItems->get($position) : null;
+
+        return [
+            'url' => $item && $item->is_active ? $item->image_url : asset($defaultFallbacks[$position] ?? 'img/hero/mjp_2866.webp'),
+            'alt' => $item?->alt_text ?? $item?->title ?? 'Karya MujaPhotography',
+        ];
+    };
+
+    $heroImages = collect([1, 2, 3, 4])->map(fn (int $position): array => $slotImage($position));
+    $accentImage = $slotImage(5);
+    $selectedWorks = collect(range(6, 14))->map(fn (int $position): array => $slotImage($position));
+
+    $categories = [
+        ['name' => 'wedding', 'caption' => 'Akad · Temu · Resepsi', 'image' => 'img/hero/mjp_2866.webp', 'anchor' => 'paket-wedding'],
+        ['name' => 'pre-wedding', 'caption' => 'Indoor & Outdoor', 'image' => 'SCRL_0044.webp', 'anchor' => 'kategori-prewedding'],
+        ['name' => 'engagement', 'caption' => 'Home & Gedung', 'image' => 'img/hero/mjp_2599.webp', 'anchor' => 'kategori-engagement'],
+        ['name' => 'siraman', 'caption' => 'Tradisi & Keluarga', 'image' => 'SCRL_0052.webp', 'anchor' => 'kategori-siraman'],
+        ['name' => 'akad only', 'caption' => 'Momen Sakral', 'image' => 'img/hero/mjp_2609.webp', 'anchor' => 'kategori-akad-only'],
+        ['name' => 'graduation', 'caption' => 'Wisuda & Studio', 'image' => 'SCRL_0037.webp', 'anchor' => 'kategori-graduation'],
+    ];
+@endphp
+
+@section('content')
     @include('partials.site-header')
 
-    {{-- ============================================================
-         MAIN - HERO SECTION
-    ============================================================ --}}
-    <main class="page">
-
-        {{-- ----------------------------------------------------------
-             PRELOADER / LOADER - animasi intro foto
-        ---------------------------------------------------------- --}}
-        <div class="loader">
-            <div class="loader__img">
-                <picture>
-                    <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2866-600.webp') }}" type="image/webp">
-                    <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2866-1200.webp') }}" type="image/webp">
-                    <img alt="Pengantin bersanding di pelaminan bertema galaksi - MujaPhotography"
-                        src="{{ asset('img/hero/mjp_2866.webp') }}">
-                </picture>
-            </div>
-            <div class="loader__img">
-                <picture>
-                    <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2599-600.webp') }}" type="image/webp">
-                    <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2599-1200.webp') }}"
-                        type="image/webp">
-                    <img alt="Pengantin berjabat tangan di bawah lampu gantung kristal - MujaPhotography"
-                        src="{{ asset('img/hero/mjp_2599.webp') }}">
-                </picture>
-            </div>
-            <div class="loader__img">
-                <picture>
-                    <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2862-600.webp') }}" type="image/webp">
-                    <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2862-1200.webp') }}"
-                        type="image/webp">
-                    <img alt="Pasangan pengantin membelakangi backdrop galaksi berhuruf RR - MujaPhotography"
-                        src="{{ asset('img/hero/mjp_2862.webp') }}">
-                </picture>
-            </div>
-            <div class="loader__img">
-                <picture>
-                    <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2682-600.webp') }}" type="image/webp">
-                    <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2682-1200.webp') }}"
-                        type="image/webp">
-                    <img alt="Pengantin tertawa di depan lampu gantung besar - MujaPhotography"
-                        src="{{ asset('img/hero/mjp_2682.webp') }}">
-                </picture>
-            </div>
-            <div class="loader__img">
-                <picture>
-                    <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2614-600.webp') }}"
-                        type="image/webp">
-                    <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2614-1200.webp') }}"
-                        type="image/webp">
-                    <img alt="Pengantin bersalaman di antara tirai merah dan lampu gantung - MujaPhotography"
-                        src="{{ asset('img/hero/mjp_2614.webp') }}">
-                </picture>
-            </div>
-            <div class="loader__img">
-                <picture>
-                    <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2609-600.webp') }}"
-                        type="image/webp">
-                    <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2609-1200.webp') }}"
-                        type="image/webp">
-                    <img alt="Pengantin mengenakan busana ivory tersenyum di depan pelaminan - MujaPhotography"
-                        src="{{ asset('img/hero/mjp_2609.webp') }}">
-                </picture>
-            </div>
-        </div>
-
-        {{-- ----------------------------------------------------------
-             OVERLAY - teks intro + CTA
-        ---------------------------------------------------------- --}}
-        <div class="overlay">
-            <div class="overlay__column">
-                <h1 class="overlay__text">
-                    <div>Abadikan Momen</div>
-                </h1>
-                <h2 class="overlay__text">
-                    <div>Terbaik Hidupmu</div>
-                </h2>
-                <h2 class="overlay__text">
-                    <div>Bersama Muja</div>
-                </h2>
-            </div>
-            <div class="overlay__column overlay__column--cta">
-                <h2 class="overlay__text">
-                    <div>
-                        <span>klik</span> di mana saja untuk melanjutkan
+    <main class="overflow-x-hidden">
+        {{-- ============================================================
+             HERO - galeri portrait + headline editorial
+        ============================================================ --}}
+        <section class="mx-auto max-w-7xl px-5 pt-6 md:px-10 md:pt-10">
+            <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+                @foreach ($heroImages as $image)
+                    <div @class([
+                        'aspect-[3/4] overflow-hidden bg-neutral-200',
+                        'hidden md:block' => $loop->index >= 2,
+                    ])>
+                        <img src="{{ $image['url'] }}"
+                             alt="{{ $image['alt'] }}"
+                             class="size-full rounded-none object-cover transition-transform duration-[1.5s] ease-out hover:scale-105"
+                             @if (! $loop->first) loading="lazy" @endif>
                     </div>
+                @endforeach
+            </div>
+
+            <div class="mx-auto max-w-4xl py-14 text-center md:py-24">
+                <p class="eyebrow">Wedding &amp; Studio Photography · Surabaya</p>
+                <h1 class="mt-6 font-editorial text-4xl leading-[1.05] font-light tracking-wider text-ink uppercase sm:text-5xl md:text-7xl">
+                    Captivating Photography
+                    <em class="font-light lowercase">for the modern</em>
+                    Romantic
+                </h1>
+
+                <div class="mx-auto mt-10 w-64 border border-neutral-300 bg-cream p-2 sm:w-80">
+                    <img src="{{ $accentImage['url'] }}"
+                         alt="{{ $accentImage['alt'] }}"
+                         class="aspect-[16/10] w-full rounded-none object-cover"
+                         loading="lazy">
+                </div>
+
+                <p class="mx-auto mt-8 max-w-lg font-body text-sm leading-relaxed text-stone md:text-base">
+                    Dari momen sakral pernikahan hingga hari kelulusan, setiap jepretan kami merekam
+                    cerita yang nyata, tenang, dan abadi.
+                </p>
+                <div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                    <a href="{{ route('paket') }}" class="btn-editorial-solid w-full sm:w-auto">Lihat Paket</a>
+                    <a href="{{ route('booking') }}" class="btn-editorial w-full sm:w-auto">Book Now</a>
+                </div>
+            </div>
+        </section>
+
+        {{-- ============================================================
+             KATEGORI LAYANAN - framed editorial cards
+        ============================================================ --}}
+        <section id="layanan" class="border-t border-neutral-300">
+            <div class="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+                <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+                    <div>
+                        <p class="eyebrow">Our Services</p>
+                        <h2 class="mt-4 font-editorial text-4xl font-light tracking-wider uppercase md:text-6xl">
+                            Moments <em class="lowercase">we</em> Capture
+                        </h2>
+                    </div>
+                    <p class="max-w-sm font-body text-sm leading-relaxed text-stone">
+                        Pilih kategori sesi untuk melihat detail isi paket dan harga resmi 2026.
+                    </p>
+                </div>
+
+                <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($categories as $category)
+                        <a href="{{ route('paket') }}#{{ $category['anchor'] }}"
+                           class="group block rounded-none border border-neutral-300 bg-cream p-4 transition-colors duration-300 hover:border-neutral-800">
+                            <div class="aspect-[4/5] overflow-hidden bg-neutral-200">
+                                <img src="{{ asset($category['image']) }}"
+                                     alt="Sesi {{ $category['name'] }} MujaPhotography"
+                                     class="size-full rounded-none object-cover transition-transform duration-700 group-hover:scale-105"
+                                     loading="lazy">
+                            </div>
+                            <div class="flex items-end justify-between gap-4 pt-5 pb-1">
+                                <span class="font-editorial text-3xl text-ink italic">{{ $category['name'] }}</span>
+                                <span class="font-body text-[0.62rem] tracking-[0.2em] text-stone uppercase">{{ $category['caption'] }}</span>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+
+        {{-- ============================================================
+             ABOUT / PHILOSOPHY - dark contrast section
+        ============================================================ --}}
+        <section id="tentang-kami" class="bg-charcoal text-cream">
+            <div class="mx-auto grid max-w-7xl items-center gap-14 px-5 py-24 md:px-10 md:py-32 lg:grid-cols-2">
+                <div class="border border-neutral-800 p-4">
+                    <img src="{{ asset('img/hero/mjp_2609.webp') }}"
+                         alt="Pengantin mengenakan busana ivory tersenyum di depan pelaminan - MujaPhotography"
+                         class="aspect-[4/5] w-full rounded-none object-cover"
+                         loading="lazy">
+                </div>
+                <div>
+                    <p class="eyebrow text-neutral-500">Our Philosophy</p>
+                    <h2 class="mt-5 font-editorial text-4xl leading-tight font-light tracking-wider uppercase md:text-6xl">
+                        Every moment <em class="lowercase">has its own</em> story
+                    </h2>
+                    <div class="mt-8 space-y-5 font-body text-sm leading-relaxed text-neutral-400 md:text-base">
+                        <p>
+                            Muja Photography hadir untuk merekam hari-hari yang tak akan terulang.
+                            Kami percaya bahwa fotografi bukan sekadar gambar, melainkan cara
+                            paling jujur untuk menyimpan perasaan.
+                        </p>
+                        <p>
+                            Dari pernikahan intim hingga perayaan besar, kami menjaga setiap
+                            detail, emosi, dan tatapan agar tetap hidup dalam setiap frame.
+                        </p>
+                    </div>
+                    <div class="mt-12 grid grid-cols-3 divide-x divide-neutral-800 border-y border-neutral-800">
+                        <div class="py-6 pr-4">
+                            <p class="font-editorial text-4xl font-light">01</p>
+                            <p class="mt-2 font-body text-[0.62rem] tracking-[0.2em] text-neutral-500 uppercase">Pilih Paket</p>
+                        </div>
+                        <div class="px-4 py-6">
+                            <p class="font-editorial text-4xl font-light">02</p>
+                            <p class="mt-2 font-body text-[0.62rem] tracking-[0.2em] text-neutral-500 uppercase">Amankan Jadwal</p>
+                        </div>
+                        <div class="py-6 pl-4">
+                            <p class="font-editorial text-4xl font-light">03</p>
+                            <p class="mt-2 font-body text-[0.62rem] tracking-[0.2em] text-neutral-500 uppercase">Lacak Pesanan</p>
+                        </div>
+                    </div>
+                    <p class="mt-10 font-editorial text-xl text-neutral-300 italic">Muja Photography, Surabaya</p>
+                </div>
+            </div>
+        </section>
+
+        {{-- ============================================================
+             SELECTED WORKS - data galeri dari Dashboard Admin
+        ============================================================ --}}
+        <section id="portofolio-preview" class="bg-charcoal pb-24 text-cream md:pb-32">
+            <div class="mx-auto max-w-7xl border-t border-neutral-800 px-5 pt-20 md:px-10 md:pt-28">
+                <p class="eyebrow text-center text-neutral-500">Portfolio</p>
+                <h2 class="relative z-10 mt-4 text-center font-editorial text-5xl leading-none font-light tracking-wider uppercase md:text-8xl">
+                    Selected <em class="lowercase">Works</em>
                 </h2>
-            </div>
-        </div>
 
-        {{-- ----------------------------------------------------------
-             HERO BLOCKS - section parallax per foto
-        ---------------------------------------------------------- --}}
-
-        {{-- Block 1 --}}
-        <section class="block">
-            <picture>
-                <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2866-600.webp') }}" type="image/webp">
-                <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2866-1200.webp') }}" type="image/webp">
-                <img class="block__background" alt="Pengantin bersanding di pelaminan bertema galaksi - MujaPhotography"
-                    src="{{ asset('img/hero/mjp_2866.webp') }}">
-            </picture>
-            <div class="block__container">
-                <div class="block__content">
-                    <p class="block__text">
-                        Dari momen sakral pernikahan hingga peliputan aksi komunitas - setiap jepretan kami merekam cerita
-                        yang nyata.
-                    </p>
-                    <p class="block__text">
-                        Satu platform untuk portofolio, pemesanan sesi, dan distribusi foto acara.
-                    </p>
+                <div class="-mt-6 grid gap-5 sm:grid-cols-2 md:-mt-10 lg:grid-cols-3">
+                    @foreach ($selectedWorks as $work)
+                        <figure @class([
+                            'overflow-hidden bg-neutral-900',
+                            'lg:mt-16' => $loop->index % 3 === 1,
+                        ])>
+                            <img src="{{ $work['url'] }}"
+                                 alt="{{ $work['alt'] }}"
+                                 class="aspect-[3/4] w-full rounded-none object-cover opacity-90 transition duration-700 hover:scale-[1.03] hover:opacity-100"
+                                 loading="lazy">
+                        </figure>
+                    @endforeach
                 </div>
             </div>
         </section>
 
-        {{-- Block 2 --}}
-        <section class="block">
-            <picture>
-                <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2599-600.webp') }}" type="image/webp">
-                <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2599-1200.webp') }}" type="image/webp">
-                <img class="block__background"
-                    alt="Pengantin berjabat tangan di bawah lampu gantung kristal - MujaPhotography"
-                    src="{{ asset('img/hero/mjp_2599.webp') }}">
-            </picture>
-            <div class="block__container">
-                <div class="block__content block__content--center">
-                    <p class="block__text">
-                        Booking sesi privat langsung dari kalender. Tidak perlu chat, tidak ada risiko jadwal bentrok.
+        {{-- ============================================================
+             INTERACTIVE EDITORIAL LIST - kategori menuju detail paket
+        ============================================================ --}}
+        <section id="kategori" class="mx-auto max-w-7xl px-5 py-20 md:px-10 md:py-28">
+            <div class="grid gap-12 lg:grid-cols-[1fr_2fr]">
+                <div>
+                    <p class="eyebrow">Explore</p>
+                    <h2 class="mt-4 font-editorial text-4xl font-light tracking-wider uppercase md:text-5xl">
+                        Find <em class="lowercase">your</em> Session
+                    </h2>
+                    <p class="mt-6 max-w-xs font-body text-sm leading-relaxed text-stone">
+                        Klik kategori untuk langsung menuju detail isi paket dan harganya.
                     </p>
                 </div>
+
+                <ul class="divide-y divide-neutral-300 border-y border-neutral-300">
+                    @foreach ($categories as $category)
+                        <li>
+                            <a href="{{ route('paket') }}#{{ $category['anchor'] }}"
+                               class="group flex items-center gap-6 py-6 transition-colors md:py-7">
+                                <span class="w-8 font-body text-xs text-stone">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                <span class="flex-1 font-editorial text-3xl text-ink italic transition-transform duration-300 group-hover:translate-x-2 md:text-5xl">
+                                    + {{ $category['name'] }}
+                                </span>
+                                <span class="hidden h-16 w-12 overflow-hidden opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:block">
+                                    <img src="{{ asset($category['image']) }}" alt="" class="size-full rounded-none object-cover" loading="lazy">
+                                </span>
+                                <span class="font-body text-[0.62rem] tracking-[0.2em] text-stone uppercase">Lihat Paket</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
         </section>
 
-        {{-- Block 3 --}}
-        <section class="block">
-            <picture>
-                <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2862-600.webp') }}" type="image/webp">
-                <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2862-1200.webp') }}" type="image/webp">
-                <img class="block__background"
-                    alt="Pasangan pengantin membelakangi backdrop galaksi berhuruf RR - MujaPhotography"
-                    src="{{ asset('img/hero/mjp_2862.webp') }}">
-            </picture>
-            <div class="block__container">
-                <div class="block__content">
-                    <p class="block__text">
-                        Peserta acara publik dapat menemukan foto mereka sendiri hanya dengan memfilter rentang jam
-                        melintas.
-                    </p>
-                    <p class="block__text">
-                        Preview tersedia gratis ber-watermark. Foto resolusi tinggi (HD) tersedia untuk dibeli.
-                    </p>
-                </div>
+        {{-- ============================================================
+             TESTIMONIAL
+        ============================================================ --}}
+        <section id="testimoni" class="border-t border-neutral-300">
+            <div class="mx-auto max-w-4xl px-5 py-20 text-center md:py-28">
+                <p class="eyebrow">Kind Words</p>
+                <blockquote class="mt-8 font-editorial text-2xl leading-relaxed font-light text-ink italic md:text-4xl">
+                    "Foto-fotonya bukan sekadar dokumentasi. Mereka berhasil menangkap perasaan
+                    yang bahkan kami sendiri tidak sadar sedang kami rasakan di hari itu."
+                </blockquote>
+                <p class="mt-8 font-body text-[0.68rem] tracking-[0.25em] text-stone uppercase">Risky &amp; Rahma · Surabaya, 2024</p>
             </div>
         </section>
-
-        {{-- Block 4 --}}
-        <section class="block">
-            <picture>
-                <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2682-600.webp') }}" type="image/webp">
-                <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2682-1200.webp') }}"
-                    type="image/webp">
-                <img class="block__background" alt="Pengantin tertawa di depan lampu gantung besar - MujaPhotography"
-                    src="{{ asset('img/hero/mjp_2682.webp') }}">
-            </picture>
-            <div class="block__container">
-                <div class="block__content">
-                    <p class="block__text">
-                        Pantau progres pesananmu kapan saja menggunakan kode unik yang kamu terima saat booking.
-                    </p>
-                    <p class="block__text">
-                        Tidak perlu menunggu balasan chat - status pesanan selalu terbaru.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        {{-- Block 5 --}}
-        <section class="block">
-            <picture>
-                <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2614-600.webp') }}" type="image/webp">
-                <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2614-1200.webp') }}"
-                    type="image/webp">
-                <img class="block__background"
-                    alt="Pengantin bersalaman di antara tirai merah dan lampu gantung - MujaPhotography"
-                    src="{{ asset('img/hero/mjp_2614.webp') }}">
-            </picture>
-            <div class="block__container">
-                <div class="block__content">
-                    <p class="block__text">
-                        Kami meliput sunmori dan ride komunitas dari titik kumpul sampai garis finish.
-                    </p>
-                    <p class="block__text">
-                        Setiap acara terbit sebagai galeri per album, siap dibuka lewat ponsel peserta.
-                    </p>
-                </div>
-            </div>
-        </section>
-
-        {{-- Block 6 --}}
-        <section class="block">
-            <picture>
-                <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2609-600.webp') }}" type="image/webp">
-                <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2609-1200.webp') }}"
-                    type="image/webp">
-                <img class="block__background"
-                    alt="Pengantin mengenakan busana ivory tersenyum di depan pelaminan - MujaPhotography"
-                    src="{{ asset('img/hero/mjp_2609.webp') }}">
-            </picture>
-            <div class="block__container">
-                <div class="block__content">
-                    <p class="block__text">
-                        Sudah siap mengabadikan momen terbaikmu?
-                    </p>
-                    <p class="block__text">
-                        Pilih paket, tentukan tanggal di kalender, dan amankan slot sesimu sekarang.
-                    </p>
-                </div>
-            </div>
-        </section>
-
     </main>
 
-    {{-- ============================================================
-         MAIN CONTENT SECTIONS - After Hero
-    ============================================================ --}}
-
-    {{-- ----------------------------------------------------------
-         SECTION 1: ABOUT - Split layout
-    ---------------------------------------------------------- --}}
-    <section class="muja-section" id="tentang-kami">
-        <div class="muja-container">
-            <div class="about-grid">
-                <div class="about-image">
-                    <picture>
-                        <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2609-600.webp') }}"
-                            type="image/webp">
-                        <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2609-1200.webp') }}"
-                            type="image/webp">
-                        <img src="{{ asset('img/hero/mjp_2609.webp') }}"
-                            alt="Pengantin mengenakan busana ivory tersenyum di depan pelaminan - MujaPhotography"
-                            loading="lazy">
-                    </picture>
-                </div>
-                <div class="about-text">
-                    <span class="section-label">Tentang Kami</span>
-                    <h2 class="section-heading">
-                        Setiap Momen<br>Punya <em>Cerita</em>
-                    </h2>
-                    <div class="gold-line"></div>
-                    <p class="section-body">
-                        Muja Photography hadir untuk merekam hari-hari yang tak akan terulang.
-                        Kami percaya bahwa fotografi bukan sekadar gambar - melainkan cara
-                        paling jujur untuk menyimpan perasaan.
-                    </p>
-                    <p class="section-body" style="margin-top: 1rem;">
-                        Dari pernikahan intim hingga perayaan besar, kami menjaga setiap
-                        detail, emosi, dan tatapan agar tetap hidup dalam setiap frame.
-                    </p>
-                    <p class="about-signature" style="margin-top: 2rem;">
-                        <span>Muja Photography</span>, Surabaya
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- ----------------------------------------------------------
-         SECTION 2: PORTFOLIO GALLERY - Library scroll animation (data-grid-first)
-    ---------------------------------------------------------- --}}
-    <section class="muja-section muja-section--cream gallery-wrapper" id="portofolio-preview">
-
-        {{-- Section header (above the pinned grid) --}}
-        <div class="gallery-header">
-            <span class="section-label">Portofolio</span>
-            <h2 class="section-heading">
-                Karya <em>Terbaru</em> Kami
-            </h2>
-            <div class="gold-line gold-line--center"></div>
-        </div>
-
-        {{-- Library grid: content--full wraps the grid + overlaid title --}}
-        <div class="content content--full content--padded">
-            {{-- data-grid-first: 17 positioned images, fly in from below on scroll pin --}}
-            <div class="grid grid--spaced" data-grid-first>
-                @php
-                    $defaultFallbacks = [
-                        1 => 'img/hero/mjp_2866.webp',
-                        2 => 'SCRL_0044.webp',
-                        3 => 'img/hero/mjp_2862.webp',
-                        4 => 'SCRL_0006.webp',
-                        5 => 'SCRL_0052.webp',
-                        6 => 'img/hero/mjp_2609.webp',
-                        7 => 'SCRL_0037.webp',
-                        8 => 'SCRL_0060.webp',
-                        9 => 'img/hero/mjp_2862.webp',
-                        10 => 'SCRL_0043.webp',
-                        11 => 'SCRL_0051.webp',
-                        12 => 'img/hero/mjp_2609.webp',
-                        13 => 'SCRL_0036.webp',
-                        14 => 'img/hero/mjp_2599.webp',
-                        15 => 'SCRL_0046.webp',
-                        16 => 'SCRL_0053.webp',
-                        17 => 'img/hero/mjp_2614.webp',
-                    ];
-                @endphp
-                @for ($i = 1; $i <= 17; $i++)
-                    @php
-                        $item = isset($galleryItems) ? $galleryItems->get($i) : null;
-                        $imgUrl =
-                            $item && $item->is_active
-                                ? $item->image_url
-                                : asset($defaultFallbacks[$i] ?? 'img/hero/mjp_2866.webp');
-                    @endphp
-                    <div class="grid__img pos-{{ $i }}" style="background-image:url('{{ $imgUrl }}')">
-                    </div>
-                @endfor
-            </div>
-            {{-- Overlaid title, fades in after grid settles --}}
-            <div class="content__title">
-                <h2 class="content__title-main">Portofolio</h2>
-                <p>Setiap momen, abadi</p>
-            </div>
-        </div>
-
-        {{-- Footer link (below the pinned grid) --}}
-        <div class="gallery-footer">
-            <a href="{{ route('portofolio') }}" class="link-elegant">Lihat Semua Karya</a>
-        </div>
-
-    </section>
-
-
-    {{-- ----------------------------------------------------------
-         SECTION 3: SERVICES
-    ---------------------------------------------------------- --}}
-    <section class="muja-section" id="layanan">
-        <div class="muja-container">
-            <div class="services-header">
-                <span class="section-label">Layanan</span>
-                <h2 class="section-heading">
-                    Apa yang Kami <em>Tawarkan</em>
-                </h2>
-                <div class="gold-line gold-line--center"></div>
-            </div>
-
-            <div class="services-grid">
-                <div class="service-card">
-                    <div class="service-number">01</div>
-                    <h3 class="service-title">Wedding Photography</h3>
-                    <p class="service-desc">
-                        Dokumentasi lengkap hari pernikahan Anda - dari persiapan, akad, resepsi,
-                        hingga sesi foto keluarga. Dua fotografer, satu hari penuh.
-                    </p>
-                </div>
-                <div class="service-card">
-                    <div class="service-number">02</div>
-                    <h3 class="service-title">Pre-Wedding</h3>
-                    <p class="service-desc">
-                        Sesi foto pasangan sebelum hari besar. Indoor atau outdoor,
-                        konsep sesuai keinginan Anda, dengan arahan pose yang natural.
-                    </p>
-                </div>
-                <div class="service-card">
-                    <div class="service-number">03</div>
-                    <h3 class="service-title">Peliputan Acara</h3>
-                    <p class="service-desc">
-                        Kelulusan, gathering komunitas, atau acara perusahaan, kami hadir
-                        dengan galeri online agar peserta bisa menemukan foto mereka sendiri.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- ----------------------------------------------------------
-         SECTION 4: TESTIMONIAL
-    ---------------------------------------------------------- --}}
-    <section class="muja-section muja-section--cream" id="testimoni">
-        <div class="muja-container">
-            <div class="testimonial-wrapper">
-                <div class="gold-line gold-line--center" style="margin-bottom: 3rem;"></div>
-                <blockquote class="testimonial-quote">
-                    Foto-fotonya bukan sekadar dokumentasi. Mereka berhasil menangkap perasaan
-                    yang bahkan kami sendiri tidak sadar sedang kami rasakan di hari itu.
-                </blockquote>
-                <p class="testimonial-author">Risky &amp; Rahma - Surabaya, 2024</p>
-            </div>
-        </div>
-    </section>
-
-    {{-- ----------------------------------------------------------
-         SECTION 6: CTA - Booking
-    ---------------------------------------------------------- --}}
-    <section class="muja-section cta-section" id="booking-cta" style="padding: 0;">
-        <div class="cta-bg">
-            <picture>
-                <source media="(max-width: 600px)" srcset="{{ asset('img/hero/mjp_2862-600.webp') }}" type="image/webp">
-                <source media="(max-width: 1200px)" srcset="{{ asset('img/hero/mjp_2862-1200.webp') }}"
-                    type="image/webp">
-                <img src="{{ asset('img/hero/mjp_2862.webp') }}" alt="Background - pelaminan bertema galaksi"
-                    loading="lazy">
-            </picture>
-        </div>
-        <div class="cta-content">
-            <p class="cta-ornament">✦</p>
-            <h2 class="cta-heading">
-                Siap Mengabadikan<br>Momen <em>Terbaik</em> Anda?
-            </h2>
-            <p class="cta-body">
-                Amankan tanggal Anda sebelum jadwal penuh. Konsultasi gratis,
-                tanpa komitmen - cukup mulai dari satu percakapan.
-            </p>
-            <div>
-                <a href="{{ route('booking') }}" class="btn-gold">Pesan Sekarang</a>
-                <a href="{{ route('kontak') }}" class="btn-outline-gold">Hubungi Kami</a>
-            </div>
-        </div>
-    </section>
-
     @include('partials.site-footer')
-
 @endsection
-
-@push('scripts')
-    {{-- Hero JS dari library/hero - hanya beranda yang punya blok hero --}}
-    <script type="module" src="{{ asset('hero.min.js') }}"></script>
-@endpush

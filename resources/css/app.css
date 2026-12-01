@@ -6,4 +6,40 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Luxury Editorial Minimalist - website publik */
+    --font-editorial: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    --font-body: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    --color-cream: #faf8f5;
+    --color-ink: #1c1c1c;
+    --color-charcoal: #141414;
+    --color-stone: #6e6a63;
+}
+
+@layer components {
+    /* Label kecil berhuruf kapital di atas judul */
+    .eyebrow {
+        @apply font-body text-[0.68rem] font-medium tracking-[0.3em] text-stone uppercase;
+    }
+
+    /* Tombol berbingkai tipis */
+    .btn-editorial {
+        @apply inline-flex items-center justify-center gap-2 rounded-none border border-neutral-800 px-5 py-2.5 font-body text-xs tracking-widest text-ink uppercase transition-colors duration-300 hover:bg-ink hover:text-cream;
+    }
+
+    /* Tombol solid gelap */
+    .btn-editorial-solid {
+        @apply inline-flex items-center justify-center gap-2 rounded-none border border-ink bg-ink px-6 py-3 font-body text-xs tracking-widest text-cream uppercase transition-colors duration-300 hover:bg-transparent hover:text-ink;
+    }
+
+    /* Label input form */
+    .field-label {
+        @apply block font-body text-[0.66rem] font-medium tracking-[0.22em] text-stone uppercase;
+    }
+
+    /* Input bergaya garis bawah */
+    .field-line {
+        @apply block w-full rounded-none border-0 border-b border-neutral-400 bg-transparent px-0 py-3 font-body text-sm text-ink placeholder:text-neutral-400 focus:border-ink focus:ring-0 focus:outline-none;
+    }
 }
