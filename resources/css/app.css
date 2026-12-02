@@ -43,3 +43,19 @@
         @apply block w-full rounded-none border-0 border-b border-neutral-400 bg-transparent px-0 py-3 font-body text-sm text-ink placeholder:text-neutral-400 focus:border-ink focus:ring-0 focus:outline-none;
     }
 }
+
+@keyframes footer-collage-scroll {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+.animate-collage-left {
+    display: flex;
+    width: max-content;
+    animation: footer-collage-scroll 28s linear infinite;
+    will-change: transform;
+}

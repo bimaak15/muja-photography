@@ -37,12 +37,16 @@
         ];
     @endphp
     <div class="relative overflow-hidden border-b border-neutral-800">
-        <div class="pointer-events-none absolute inset-0 grid grid-cols-3 opacity-25 md:grid-cols-6" aria-hidden="true">
-            @foreach ($footerCollage as $photo)
-                <div class="h-full overflow-hidden">
-                    <img src="{{ asset($photo) }}" alt="" class="size-full object-cover grayscale-[25%]" loading="lazy">
-                </div>
-            @endforeach
+        <div class="pointer-events-none absolute inset-0 overflow-hidden opacity-30" aria-hidden="true">
+            <div class="animate-collage-left h-full">
+                @foreach ([1, 2] as $pass)
+                    @foreach ($footerCollage as $photo)
+                        <div class="h-full w-44 shrink-0 overflow-hidden sm:w-56 md:w-64">
+                            <img src="{{ asset($photo) }}" alt="" class="size-full object-cover grayscale-[25%]">
+                        </div>
+                    @endforeach
+                @endforeach
+            </div>
         </div>
         <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-charcoal/55 via-charcoal/45 to-charcoal/85" aria-hidden="true"></div>
 
