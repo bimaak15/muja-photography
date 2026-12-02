@@ -25,19 +25,41 @@
      FOOTER
 ============================================================ --}}
 <footer id="site-footer" class="bg-charcoal text-cream">
-    <div class="mx-auto max-w-7xl px-5 pt-20 pb-10 md:px-10">
-        <div class="border-b border-neutral-800 pb-14 text-center">
-            <p class="eyebrow text-neutral-500">Let's create something timeless</p>
+    {{-- Banner CTA dengan Kolase Foto Memanjang --}}
+    @php
+        $footerCollage = [
+            'img/hero/mjp_2866.webp',
+            'SCRL_0044.webp',
+            'img/hero/mjp_2599.webp',
+            'SCRL_0052.webp',
+            'gradu1.webp',
+            'SCRL_0046.webp',
+        ];
+    @endphp
+    <div class="relative overflow-hidden border-b border-neutral-800">
+        <div class="pointer-events-none absolute inset-0 grid grid-cols-3 opacity-25 md:grid-cols-6" aria-hidden="true">
+            @foreach ($footerCollage as $photo)
+                <div class="h-full overflow-hidden">
+                    <img src="{{ asset($photo) }}" alt="" class="size-full object-cover grayscale-[25%]" loading="lazy">
+                </div>
+            @endforeach
+        </div>
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-charcoal/55 via-charcoal/45 to-charcoal/85" aria-hidden="true"></div>
+
+        <div class="relative z-10 mx-auto max-w-7xl px-5 py-20 text-center md:px-10 md:py-24">
+            <p class="eyebrow text-neutral-400">Let's create something timeless</p>
             <h2 class="mt-5 font-editorial text-4xl font-light tracking-wider uppercase md:text-6xl">
                 Your story, <em class="lowercase">beautifully</em> told
             </h2>
             <a href="{{ route('booking') }}"
-               class="mt-8 inline-flex rounded-none border border-neutral-600 px-6 py-3 font-body text-xs tracking-widest text-cream uppercase transition-colors duration-300 hover:bg-cream hover:text-charcoal">
+               class="mt-8 inline-flex rounded-none border border-neutral-400/70 bg-charcoal/50 px-6 py-3 font-body text-xs tracking-widest text-cream uppercase backdrop-blur-[2px] transition-colors duration-300 hover:bg-cream hover:text-charcoal">
                 Book Your Session
             </a>
         </div>
+    </div>
 
-        <div class="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mx-auto max-w-7xl px-5 pt-14 pb-10 md:px-10">
+        <div class="grid gap-10 pb-14 sm:grid-cols-2 lg:grid-cols-4">
             <div>
                 <a href="{{ route('home') }}" class="inline-block">
                     <img src="{{ asset('img/logo-muja.webp') }}"
@@ -54,7 +76,7 @@
                 <p class="eyebrow text-neutral-500">Navigasi</p>
                 <ul class="mt-5 space-y-3 font-body text-sm text-neutral-300">
                     <li><a href="{{ route('home') }}" class="hover:text-cream">Beranda</a></li>
-                    <li><a href="{{ route('home') }}#portofolio-preview" class="hover:text-cream">Portofolio</a></li>
+                    <li><a href="{{ route('portofolio') }}" class="hover:text-cream">Portofolio</a></li>
                     <li><a href="{{ route('paket') }}" class="hover:text-cream">Paket &amp; Harga</a></li>
                 </ul>
             </div>

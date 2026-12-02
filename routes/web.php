@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ScheduleController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MidtransCallbackController;
+use App\Models\GalleryItem;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,7 +22,13 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 /** Portofolio — /portofolio */
 Route::get('/portofolio', function () {
-    return view('coming-soon');
+    $galleryItems = GalleryItem::query()
+        ->where('is_active', true)
+        ->orderBy('position')
+        ->get()
+        ->keyBy('position');
+
+    return view('portofolio', compact('galleryItems'));
 })->name('portofolio');
 
 /** Paket & Harga — /paket */

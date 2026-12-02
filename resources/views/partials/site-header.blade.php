@@ -4,7 +4,7 @@
 @php
     $navLinks = [
         ['label' => 'Packages', 'href' => route('paket')],
-        ['label' => 'Portfolio', 'href' => route('home').'#portofolio-preview'],
+        ['label' => 'Portfolio', 'href' => route('portofolio')],
         ['label' => 'About', 'href' => route('home').'#tentang-kami'],
         ['label' => 'Track Order', 'href' => route('status')],
     ];
